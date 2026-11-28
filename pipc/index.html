@@ -1,0 +1,2090 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Generador de PIPC CARE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#13233F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra superior fija con identidad del usuario; columna única de formulario (máx. 860px); el color del municipio tiñe encabezados, insignias y portada. */
+:root {
+  --ink: #13233F; --bg: #F3F5F8; --surface: #FFFFFF; --line: #D9DFE8; --muted: #5E6B7E; --accent: #C8102E; --soft: #E9EDF3;
+  --ok: #1E7B48; --warn: #A85A00; --err: #B3261E; --hl: #FFF2A8;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif; --body: "Public Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink: #E6ECF5; --bg: #0E1522; --surface: #172131; --line: #2A3850; --muted: #9AA7BA; --accent: #FF5A6E; --soft: #1E2A3D;
+  --ok: #5BD08F; --warn: #F0A848; --err: #FF8A80; --hl: #5A4E10; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --ink: #E6ECF5; --bg: #0E1522; --surface: #172131; --line: #2A3850; --muted: #9AA7BA; --accent: #FF5A6E; --soft: #1E2A3D;
+  --ok: #5BD08F; --warn: #F0A848; --err: #FF8A80; --hl: #5A4E10; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100% }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: #13233F }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -0.01em; text-wrap: balance; margin: 0 0 .4em }
+h1 { font-size: 1.6rem } h2 { font-size: 1.15rem } h3 { font-size: 1rem }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #13233F; color: #fff;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px }
+.top-in { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; letter-spacing: .02em; color: #fff; background: none; border: 0; padding: 0; cursor: pointer; font-size: 15px; min-height: 44px }
+.brand .mark { width: 30px; height: 30px; border-radius: 7px; background: #fff; color: #13233F; display: grid; place-items: center; font-size: 12px; position: relative; overflow: hidden }
+.brand .mark::after { content: ""; position: absolute; inset: auto 0 0 0; height: 5px; background: linear-gradient(90deg, #1F5FAD 0 33%, #1E8A4C 33% 66%, #D9661E 66%) }
+.brand small { font-family: var(--body); font-weight: 500; opacity: .75; letter-spacing: 0 }
+.top nav { display: flex; gap: 4px; margin-left: auto; align-items: center }
+.top nav button, .who { background: transparent; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; min-height: 44px; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px }
+.top nav button:hover, .who:hover { background: rgba(255,255,255,.1) }
+.who-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.sync { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap }
+.sync.ok::before, .sync.warn::before { content: "●"; margin-right: 5px }
+.sync.ok::before { color: #6EE7A0 } .sync.warn::before { color: #FFC266 }
+main { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 80px; display: flex; flex-direction: column; gap: 14px }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; background: var(--soft) }
+.avatar.ini { display: inline-grid; place-items: center; background: #E8C547; color: #13233F; font-weight: 700; font-family: var(--display) }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--body); cursor: pointer; text-decoration: none }
+.btn:hover { border-color: var(--muted) } .btn:disabled { opacity: .45; cursor: not-allowed }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.btn.warnb { background: var(--err); color: #fff; border-color: var(--err) }
+.btn.small { min-height: 44px; padding: 6px 12px; font-size: 14px }
+.link { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 8px 0; min-height: 44px }
+:focus-visible { outline: 3px solid #E8C547; outline-offset: 2px }
+.muted { color: var(--muted) } .small { font-size: 13px }
+.row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.chips { display: flex; gap: 8px; flex-wrap: wrap }
+.chip { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px var(--body); cursor: pointer }
+.chip b { color: var(--m, var(--ink)) } .chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink) } .chip.on b { color: inherit }
+.badge { display: inline-grid; place-items: center; min-width: 38px; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--m); color: #fff; font: 800 12px var(--display); letter-spacing: .06em }
+.badge.big { min-width: 52px; height: 34px; font-size: 15px; border-radius: 8px } .badge.none { background: var(--line); color: var(--muted) }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px }
+.card { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--m, var(--line)); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; color: var(--ink); font: inherit; min-width: 0 }
+.card:hover { border-color: var(--m, var(--muted)) }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.folio { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: .02em; font-variant-numeric: tabular-nums }
+.card-name { font: 700 17px var(--display); overflow-wrap: anywhere } .card-sub { color: var(--muted); font-size: 13px }
+.card-foot { display: flex; align-items: center; gap: 6px; font-size: 12px; flex-wrap: wrap }
+.pend { color: var(--warn); font-weight: 600 }
+.meter { height: 6px; border-radius: 4px; background: var(--soft); overflow: hidden } .meter span { display: block; height: 100%; background: var(--m, var(--ink)) }
+.meter.big { height: 8px }
+.empty, .notice, .panel, .info { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px }
+.notice { border-left: 5px solid #E8C547 } .empty { text-align: center; padding: 32px 16px }
+.info { background: var(--soft); border-style: dashed; font-size: 14px }
+.exp-head { background: var(--ms, var(--soft)); border: 1px solid var(--line); border-left: 6px solid var(--m, var(--line)); border-radius: var(--r); padding: 14px }
+:root[data-theme="dark"] .exp-head { background: var(--surface) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .exp-head { background: var(--surface) } }
+.exp-head-in { display: flex; flex-direction: column; gap: 10px }
+.exp-title { display: flex; gap: 12px; align-items: center } .exp-title h1 { margin: 0; overflow-wrap: anywhere }
+.byline { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px } .by { display: flex; align-items: center; gap: 6px } .by small { color: var(--muted) }
+.actions { display: flex; gap: 8px; flex-wrap: wrap }
+.back { padding: 0; min-height: 32px; align-self: flex-start; font-size: 14px }
+.steps { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.step { flex: none; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 13px var(--body); cursor: pointer; white-space: nowrap }
+.step b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); font-size: 11px; margin-right: 2px }
+.step.done b { background: var(--ok); color: #fff } .step.on { background: var(--ink); color: var(--surface); border-color: var(--ink) } .step:disabled { opacity: .4 }
+.form { display: flex; flex-direction: column; gap: 14px }
+.stepbox { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 14px; margin: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.stepbox legend { font: 700 1.05rem var(--display); padding: 0 6px }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.field > label, .label { font-weight: 600; font-size: 14px } .req { color: var(--accent) } .unit { color: var(--muted); font-weight: 400 }
+.help { font-size: 13px; color: var(--muted) }
+input[type=text], input[type=number], input[type=date], input[type=time], input[type=month], input[type=tel], select, textarea {
+  width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 16px var(--body) }
+textarea { resize: vertical }
+fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { background: var(--soft) }
+.seg { display: flex; flex-wrap: wrap; gap: 6px } .seg input { position: absolute; opacity: 0; pointer-events: none }
+.seg label { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 500 }
+.seg input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.seg input:focus-visible + label { outline: 3px solid #E8C547 }
+.muni-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px }
+.muni { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px; border-radius: var(--r); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--body); cursor: pointer; text-align: left }
+.muni.on { border-color: var(--m); background: var(--ms) } :root[data-theme="dark"] .muni.on { background: var(--soft) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .muni.on { background: var(--soft) } }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px }
+.thumb { margin: 0; position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--soft) }
+.thumb img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; max-width: 100% }
+.thumb .cap { border: 0; border-top: 1px solid var(--line); border-radius: 0; font-size: 13px; min-height: 36px }
+.thumb .x, .list-row .x { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; cursor: pointer; line-height: 1 }
+.thumb .local { position: absolute; left: 4px; top: 4px; font-size: 11px; background: var(--hl); color: var(--ink); padding: 1px 6px; border-radius: 4px }
+.photo-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden }
+.paste { flex: 1 1 220px }
+.list { display: flex; flex-direction: column; gap: 8px }
+.list-row { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 10px 44px 10px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg) }
+.list-row .x { top: 8px; right: 6px; background: var(--muted) }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0 } .cell label { font-size: 12px; color: var(--muted); font-weight: 600 }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.rows { display: flex; flex-direction: column; gap: 8px }
+.rowcard { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--bg) }
+.grid-ctrls { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px } .grid-ctrls .wide { grid-column: span 2 }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 16px }
+.chk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 500 }
+.chk input { width: 20px; height: 20px }
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px }
+details.gridbox { border: 1px solid var(--line); border-radius: 8px; padding: 0 10px } details.gridbox[open] { padding-bottom: 10px }
+details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 4px }
+.scroll { overflow-x: auto }
+.tbl { border-collapse: collapse; width: 100%; font-size: 14px } .tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left }
+.tbl .num { font-variant-numeric: tabular-nums; white-space: nowrap }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase }
+.pill.lo { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok) } .pill.hi { background: color-mix(in srgb, var(--err) 18%, transparent); color: var(--err) }
+.calc { font-weight: 600 }
+table.cal { border-collapse: collapse; font-size: 12px; min-width: 560px } table.cal th, table.cal td { border: 1px solid var(--line); padding: 2px 4px; text-align: center }
+table.cal tbody th { text-align: left; font-weight: 500; min-width: 230px } table.cal input { width: 20px; height: 20px }
+.pager { display: flex; justify-content: space-between; gap: 8px }
+.warns { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px }
+.report { border-left: 5px solid var(--ok) }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px } .stats div { background: var(--soft); border-radius: 8px; padding: 10px; display: flex; flex-direction: column }
+.stats b { font: 800 1.6rem var(--display); font-variant-numeric: tabular-nums } .stats span { font-size: 12px; color: var(--muted) }
+.pend-list { font-size: 14px; padding-left: 18px } .pend-list b { background: var(--hl); padding: 0 3px }
+.vers { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px } .vers li { display: flex; gap: 8px; align-items: center }
+.perfil { display: flex; flex-direction: column; gap: 14px } .perfil-foto { display: flex; justify-content: flex-start }
+.firma { max-width: 260px; background: #fff; border: 1px solid var(--line); border-radius: 6px }
+.aut { border-left: 4px solid var(--m); padding-left: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px }
+.obs.autorizada, .obs.aplicada { border-left: 4px solid var(--ok) } .obs.pendiente { border-left: 4px solid #E8C547 } .obs.rechazada { border-left: 4px solid var(--err) }
+.danger h2 { font-size: 1rem }
+#toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; z-index: 50; width: min(92vw, 520px) }
+.toast { background: var(--ink); color: var(--surface); padding: 12px 14px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25) }
+.toast.err { background: var(--err); color: #fff } .toast.ok { background: var(--ok); color: #fff }
+#busy { position: fixed; inset: 0; background: rgba(10,18,32,.55); z-index: 60; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; color: #fff; font-weight: 600; padding: 24px; text-align: center }
+.spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid rgba(255,255,255,.3); border-top-color: #fff; animation: sp 0.9s linear infinite }
+@keyframes sp { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s } }
+@media (max-width: 520px) { h1 { font-size: 1.35rem } .who-name { display: none } .brand small { display: none } .stats b { font-size: 1.3rem } .grid-ctrls .wide { grid-column: auto } .two { grid-template-columns: 1fr } }
+</style>
+<header class="top"><div class="top-in">
+  <button class="brand" onclick="location.hash='inicio'" aria-label="Inicio"><span class="mark">PC</span><span>PIPC <small>· Aplicación Operativa CARE</small></span></button>
+  <span id="sync" class="sync">Cargando…</span>
+  <nav aria-label="Principal">
+    <button onclick="location.hash='inicio'">Expedientes</button>
+    <button id="nav-admin" onclick="location.hash='admin'" hidden>Administración</button>
+    <button class="who" id="who" onclick="location.hash='perfil'" aria-label="Mi perfil"></button>
+  </nav>
+</div></header>
+<main id="main"><div class="empty"><h2>Cargando expedientes…</h2></div></main>
+<div id="toasts" aria-live="polite"></div>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script>
+/* Esquema del FORMATO DE DATOS PARA INTEGRAR PIPC + datos complementarios del PIPC base. */
+const MUNICIPIOS = {
+  BJ: { nombre: 'Benito Juárez (Cancún)', corto: 'Benito Juárez', ciudad: 'Cancún', color: '#1F5FAD', soft: '#E3EDF9', plantilla: 'plantillas/PIPC_BJ_v3.docx.b64.txt' },
+  SOL: { nombre: 'Solidaridad (Playa del Carmen)', corto: 'Solidaridad', ciudad: 'Playa del Carmen', color: '#1E8A4C', soft: '#E1F3E8', plantilla: 'plantillas/PIPC_SOL_v3.docx.b64.txt' },
+  PM: { nombre: 'Puerto Morelos', corto: 'Puerto Morelos', ciudad: 'Puerto Morelos', color: '#D9661E', soft: '#FBEADF', plantilla: 'plantillas/PIPC_PM_v3.docx.b64.txt' },
+};
+const AUTORIDADES_DEFAULT = {
+  BJ: { dependencia: 'Dirección General de Protección Civil, Depto. de Normatividad', domicilio: 'SM 256 Av. Yaxché, Fracc. Prado Norte, Cancún, Q. Roo', telefono: '', reglamento: 'Reglamento de Protección Civil del Municipio de Benito Juárez (POE 28-11-2012, última reforma 24-09-2019)' },
+  SOL: { dependencia: 'Secretaría de Protección Civil, Prevención de Riesgos y Bomberos', domicilio: 'Av. Tecnológico s/n esq. Calle Caoba, Fracc. Misión Villamar II, C.P. 77725, Playa del Carmen, Q. Roo', telefono: '(984) 377 8050 ext. 10182', reglamento: 'Reglamento de Protección Civil del Municipio de Solidaridad' },
+  PM: { dependencia: 'Coordinación Municipal de Protección Civil', domicilio: 'Por confirmar con el administrador', telefono: '', reglamento: 'Reglamento de Protección Civil del Municipio de Puerto Morelos' },
+};
+const YN = ['Sí', 'No', 'No aplica'];
+const SN = ['Sí', 'No'];
+const NIVEL = ['Bajo', 'Medio', 'Alto'];
+const NOESTR = ['Sin riesgo', 'Riesgo bajo', 'Riesgo medio', 'Riesgo alto', 'No hay'];
+// [clave, nombre de la brigada, color de identificación que trae el PIPC base]
+const BRIGADAS = [
+  ['pa', 'Primeros auxilios', 'Blanco'], ['inc', 'Combate de incendios', 'Rojo'], ['eva', 'Evacuación', 'Verde'],
+  ['bus', 'Búsqueda y rescate', 'Naranja'], ['ci', 'Comando de incidentes', ''], ['com', 'Comunicación', 'Azul'], ['mul', 'Multifuncional', ''],
+];
+const CARGOS = ['Coordinador de la UIPC', 'Suplente del coordinador', 'Responsable del inmueble', 'Suplente del responsable', 'Jefe de edificio 1', 'Jefe de edificio 2', 'Jefe de edificio 3',
+  ...BRIGADAS.map(b => 'Brigadista de ' + b[1].toLowerCase())];
+const nomBrig = n => n === 'Multifuncional' ? 'Brigada multifuncional' : 'Brigada de ' + n.toLowerCase();
+const COLORES = { Rojo: 'E00000', Verde: '00A651', Amarillo: 'FFD500', Naranja: 'FF8C00', Azul: '0070C0', Blanco: 'FFFFFF', Negro: '000000', Gris: '8C8C8C', Morado: '7030A0', Rosa: 'FF66B2', Café: '8B4513', Dorado: 'C9A227' };
+const COLOR_OPTS = [...Object.keys(COLORES), 'Otro'];
+const SISTEMAS_ALERTA = [['silbatos', 'Silbatos'], ['campanas', 'Campanas'], ['chicharras', 'Chicharras'], ['sirenas', 'Sirenas'], ['video', 'Video'], ['no_se_cuenta', 'No se cuenta']];
+// Concentrado único de fenómenos: [clave, etiqueta, origen, renglón del concentrado, tabla.renglón de 4.1, claves RIESGO ___ de 4.1]
+const FENOMENOS = [
+  ['sismos', 'Sismos', 'Geológico', 'sismicidad', 'fen_geo.sismos', ['sismicos']],
+  ['volcanes', 'Vulcanismo', 'Geológico', 'vulcanismo', 'fen_geo.volcanicos', ['volcanicos']],
+  ['tsunamis', 'Tsunamis', 'Geológico', null, 'fen_geo.tsunamis', ['tsunamis']],
+  ['deslizamiento', 'Deslizamiento y colapso de suelo', 'Geológico', 'deslizamiento_y_colapso_de_suelo', 'fen_geo.deslizamiento_de_tierra', ['deslizamiento_de_tierras']],
+  ['deslaves', 'Deslaves', 'Geológico', 'deslaves', null, []],
+  ['hundimiento', 'Hundimiento del terreno', 'Geológico', 'hundimiento_regional', 'fen_geo.hundimiento_de_terreno', []],
+  ['agrietamiento', 'Agrietamiento', 'Geológico', 'agrietamiento', null, []],
+  ['flujo_lodo', 'Flujo de lodo', 'Geológico', 'flujo_de_lodo', null, []],
+  ['huracanes', 'Huracanes', 'Hidrometeorológico', 'huracanes', 'fen_hid.huracanes', ['huracanes']],
+  ['depresion', 'Depresión tropical', 'Hidrometeorológico', 'depresion_tropical', null, []],
+  ['lluvias', 'Lluvias', 'Hidrometeorológico', 'lluvias', null, []],
+  ['inund_pluvial', 'Inundación pluvial', 'Hidrometeorológico', 'inundaciones_pluviales', 'fen_hid.inundacion_pluvial', ['inundacion_pluvial']],
+  ['inund_fluvial', 'Inundación fluvial', 'Hidrometeorológico', null, 'fen_hid.inundacion_fluvial', ['inundacion_fluvial']],
+  ['tormentas', 'Tormentas eléctricas', 'Hidrometeorológico', 'tormentas', 'fen_hid.tormentas_electricas', []],
+  ['trombas', 'Trombas', 'Hidrometeorológico', 'trombas', null, []],
+  ['vientos', 'Vientos fuertes', 'Hidrometeorológico', 'vientos_fuertes', 'fen_hid.vientos_fuertes', ['vientos_fuertes']],
+  ['temperaturas', 'Temperaturas extremas', 'Hidrometeorológico', 'temperaturas_extremas', null, []],
+  ['sequias', 'Sequías', 'Hidrometeorológico', 'sequias', 'fen_hid.sequias', ['sequias']],
+  ['desertificacion', 'Desertificación', 'Hidrometeorológico', 'desertificacion', null, []],
+  ['nevadas', 'Nevadas', 'Hidrometeorológico', 'nevadas', 'fen_hid.nevadas', ['nevadas']],
+  ['granizadas', 'Granizadas', 'Hidrometeorológico', null, 'fen_hid.granizadas', ['granizadas']],
+  ['tolvaneras', 'Tolvaneras', 'Hidrometeorológico', null, 'fen_hid.tolvaneras', ['tolvaneras']],
+  ['heladas', 'Heladas', 'Hidrometeorológico', null, 'fen_hid.heladas', ['heladas']],
+  ['incendios', 'Incendios (el grado sale del cálculo NOM-002)', 'Químico-tecnológico', null, 'fen_fq.incendios', []],
+  ['explosiones', 'Explosiones', 'Químico-tecnológico', 'explosiones', 'fen_fq.explosiones', ['explosiones']],
+  ['fugas_gas', 'Fugas de gas', 'Químico-tecnológico', 'fugas_de_gas', null, []],
+  ['derrames', 'Fugas o derrames de sustancias peligrosas', 'Químico-tecnológico', 'fugas_de_sustancias_peligrosas', 'fen_fq.fugas_o_derrames_quimicos', ['fugas_o_derrames_quimicos']],
+  ['reactividad', 'Reactividad', 'Químico-tecnológico', 'reactividad', null, []],
+  ['radiaciones', 'Radiaciones', 'Químico-tecnológico', null, 'fen_fq.radiaciones', ['radiaciones']],
+  ['contaminacion', 'Contaminación ambiental', 'Sanitario-ecológico', 'contaminacion', 'fen_san.contaminacion_ambiental', ['contaminacion_ambiental']],
+  ['epidemias', 'Epidemias', 'Sanitario-ecológico', 'epidemias', 'fen_san.epidemias', ['epidemias']],
+  ['plagas', 'Plagas', 'Sanitario-ecológico', 'plagas', 'fen_san.plagas', ['plagas']],
+  ['lluvia_acida', 'Lluvia ácida', 'Sanitario-ecológico', 'lluvia_acida', null, []],
+  ['concentracion', 'Concentración masiva de personas', 'Socio-organizativo', 'concentracion_masiva_de_la_poblacion', 'fen_soc.concentraciones_masivas', []],
+  ['marchas', 'Marchas', 'Socio-organizativo', null, 'fen_soc.marchas', ['marchas']],
+  ['mitines', 'Mítines', 'Socio-organizativo', null, 'fen_soc.mitines', ['mitines']],
+  ['servicios', 'Interrupción o desperfecto de servicios (energía)', 'Socio-organizativo', 'interrupcion_o_desperfecto_de_servicios_', 'fen_soc.interrupciones_de_energia', ['interrupciones_de_energia']],
+  ['acc_terrestres', 'Accidentes carreteros', 'Socio-organizativo', 'accidentes_carreteros', 'fen_soc.accidentes_terrestres', ['accidentes_terrestres']],
+  ['acc_ferroviarios', 'Accidentes ferroviarios', 'Socio-organizativo', 'accidentes_ferroviarios', null, []],
+  ['acc_aereos', 'Accidentes aéreos', 'Socio-organizativo', 'accidentes_aereos', 'fen_soc.accidentes_aereos', ['accidentes_aereos']],
+  ['acc_maritimos', 'Accidentes marítimos', 'Socio-organizativo', null, 'fen_soc.accidentes_maritimos', ['accidentes_maritimos']],
+  ['sabotaje', 'Sabotaje, terrorismo, asaltos o actos delictivos', 'Socio-organizativo', 'actos_de_sabotaje_terrorismo_o_asaltos', 'fen_soc.terrorismo_o_sabotaje', ['terrorismo_o_sabotaje', 'actos_delictivos']],
+];
+const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+const ESTRUCTURAL = [
+  ['hundimiento_del_inmueble', 'Hundimiento del inmueble'], ['inclinacion_notoria_del_inmueble', 'Inclinación notoria del inmueble'],
+  ['separacion_de_la_cimentacion', 'Separación de la cimentación'], ['grietas_en_el_piso', 'Grietas en el piso'],
+  ['dano_en_columnas', 'Daño en columnas'], ['dano_en_trabes', 'Daño en trabes'], ['dano_en_vigas', 'Daño en vigas'],
+  ['dano_en_muros_de_carga', 'Daño en muros de carga'],
+];
+// [clave FORMATO, etiqueta, tabla PIPC, renglón PIPC]
+const NO_ESTRUCTURAL = [
+  ['objetos', 'Objetos que puedan caerse o deslizarse', 'noestr', 'objetos_que_puedan_caerse_o_deslizarse'],
+  ['ventanas', 'Ventanas, canceles y vidrios', 'noestr', 'ventanas_canceles_y_vidrios'],
+  ['liquidos', 'Líquidos tóxicos inflamables', 'noestr', 'liquidos_toxicos_inflamables'],
+  ['plafones', 'Plafones', 'noestr', 'plafones'],
+  ['tablero', 'Tablero eléctrico', 'inst1', 'tablero_electrico'], ['cableados', 'Cableados eléctricos', 'inst1', 'cableados'],
+  ['contactos', 'Contactos', 'inst1', 'contactos'], ['lamparas', 'Lámparas', 'inst1', 'lamparas'],
+  ['lamparas_emerg', 'Lámparas de emergencia', 'inst1', 'lamparas_de_emerg'], ['detectores', 'Detectores de humo', 'inst1', 'detectores_de_humo'],
+  ['aire', 'Aire acondicionado', 'inst1', 'aire_acondicionado'], ['planta', 'Planta de emergencia', 'inst1', 'planta_de_emergencia'],
+  ['tuberia', 'Tubería hidrosanitaria', 'inst2', 'tuberia'], ['muebles', 'Muebles sanitarios', 'inst2', 'muebles_sanitarios'],
+  ['bomba', 'Bomba hidráulica', 'inst2', 'bomba_hidraulica'], ['deposito', 'Depósito de agua', 'inst2', 'deposito_de_agua'],
+  ['siamesa', 'Toma siamesa', 'inst2', 'toma_siamesa'], ['drenaje', 'Drenaje', 'inst2', 'drenaje'],
+  ['cisterna', 'Cisterna (la pide el PIPC base)', 'inst2', 'cisterna'],
+  ['bombeo', 'Bombeo para hidrantes', 'inst2', 'bombeo_para_hidrantes'], ['fugas', 'Fugas de agua', 'inst2', 'fugas_de_agua'],
+  ['piso', 'Daños en el piso', null, null], ['salidas', 'Salidas de emergencia', null, null],
+];
+// fenómenos descritos en 4.1 (RIESGO ___)
+const FENOMENOS_41 = [
+  ['sismicos', 'Sísmicos'], ['volcanicos', 'Volcánicos'], ['tsunamis', 'Tsunamis'], ['deslizamiento_de_tierras', 'Deslizamiento de tierras'],
+  ['huracanes', 'Huracanes'], ['inundacion_pluvial', 'Inundación pluvial'], ['inundacion_fluvial', 'Inundación fluvial'], ['nevadas', 'Nevadas'],
+  ['granizadas', 'Granizadas'], ['tolvaneras', 'Tolvaneras'], ['heladas', 'Heladas'], ['sequias', 'Sequías'], ['vientos_fuertes', 'Vientos fuertes'],
+  ['contaminacion_ambiental', 'Contaminación ambiental'], ['epidemias', 'Epidemias'], ['plagas', 'Plagas'], ['marchas', 'Marchas'],
+  ['mitines', 'Mítines'], ['terrorismo_o_sabotaje', 'Terrorismo o sabotaje'], ['accidentes_terrestres', 'Accidentes terrestres'],
+  ['accidentes_aereos', 'Accidentes aéreos'], ['accidentes_maritimos', 'Accidentes marítimos'], ['interrupciones_de_energia', 'Interrupciones de energía'],
+  ['actos_delictivos', 'Actos delictivos'], ['explosiones', 'Explosiones'], ['fugas_o_derrames_quimicos', 'Fugas o derrames químicos'], ['radiaciones', 'Radiaciones'],
+];
+// cuadrículas del PIPC base (renglones vienen del manifiesto de la plantilla)
+const GRIDS = {
+  circ: { titulo: 'Riesgos circundantes (4.1)', cols: [{ g: 'nivel', label: 'Nivel', opts: [['bajo', 'Bajo'], ['medio', 'Medio'], ['alto', 'Alto']] }], texts: [['distancia', 'Distancia al riesgo'], ['medida', 'Medida preventiva']] },
+  fen_geo: { titulo: 'Fenómenos geológicos', fen: true }, fen_hid: { titulo: 'Fenómenos hidrometeorológicos', fen: true },
+  fen_fq: { titulo: 'Fenómenos físico-químicos', fen: true }, fen_san: { titulo: 'Fenómenos sanitarios', fen: true },
+  fen_soc: { titulo: 'Fenómenos socio-organizativos', fen: true },
+  senal: { titulo: 'Señalización (tabla del PIPC)', cols: [{ g: 'existe', label: 'Existe', opts: [['si', 'Sí'], ['no', 'No']] }, { g: 'norma', label: 'Conforme a norma', opts: [['si', 'Sí'], ['no', 'No']] }, { g: 'cond', label: 'Condición', opts: [['bueno', 'Bueno'], ['regular', 'Regular'], ['sustituir', 'Sustituir']] }], texts: [['faltan', '¿Faltan?'], ['obs', 'Observaciones']] },
+  concentrado: { titulo: 'Concentrado de agentes perturbadores', cols: [{ g: 'aplica', label: 'Expuesto', opts: [['si', 'Sí'], ['no', 'No']] }], texts: [['grado', 'Grado de riesgo']] },
+  fenomenos: { titulo: 'Concentrado de agentes perturbadores y riesgos expuestos', rows: FENOMENOS.map(f => [f[0], f[2] + ' · ' + f[1]]),
+    cols: [{ g: 'expuesto', label: '¿Expuesto?', opts: [['si', 'Sí'], ['no', 'No']] }, { g: 'grado', label: 'Grado de riesgo', opts: [['bajo', 'Bajo'], ['medio', 'Medio'], ['alto', 'Alto']] }],
+    texts: [['medida', 'Medida preventiva']] },
+};
+for (const k of Object.keys(GRIDS)) if (GRIDS[k].fen) Object.assign(GRIDS[k], {
+  cols: [{ g: 'expuesto', label: '¿Expuesto?', opts: [['si', 'Sí'], ['no', 'No']] }, { g: 'plan', label: '¿Plan de emergencia?', opts: [['si', 'Sí'], ['no', 'No']] }],
+  texts: [['medida', 'Medida preventiva']],
+});
+const SALIDAS_Q = [
+  ['hay_salidas_de_emergencia', 'Hay salidas de emergencia'], ['se_encuentran_obstruidas', 'Se encuentran obstruidas'],
+  ['son_de_facil_acceso', 'Son de fácil acceso'], ['barra_de_apertura_de_panico', 'Barra de apertura de pánico'],
+  ['estan_senalizadas', 'Están señalizadas'], ['tiene_luz_de_emergencia', 'Tiene luz de emergencia'], ['esta_senalado_en_el_plano', 'Está señalado en el plano'],
+];
+
+/* Tipos: text, area, num, int, date, time, month, sel, yn, photos, list, latlng, info, estr, noestr, grid, cal, riesgos41, salidas, autover, logo */
+const STEPS = [
+  { id: 'p1', t: 'Identificación del expediente', f: [
+    { k: 'municipio', l: 'Municipio', type: 'municipio', req: true },
+    { k: 'proyecto', l: 'Nombre del proyecto o cliente', type: 'text', ph: 'Centros de consumo Xcaret' },
+    { k: 'elab_info', type: 'info', l: 'Responsable de elaborar el PIPC', text: 'Su nombre y cargo van en las firmas de las dos cartas del PIPC. Se llenan con su perfil; puede cambiarlos aquí para este expediente.' },
+    { k: 'elaborador_nombre', l: 'Nombre del responsable de elaborar', type: 'text' },
+    { k: 'elaborador_cargo', l: 'Cargo del responsable de elaborar', type: 'text', ph: 'Asesor de Protección Civil' },
+    { k: 'elaborador_registro', l: 'Registro como prestador de servicios (municipal o estatal)', type: 'text' },
+  ] },
+  { id: 'p2', t: 'Datos generales', f: [
+    { k: 'codigo', l: 'Código', type: 'text' },
+    { k: 'nombre_comercial', l: 'Nombre del local (nombre comercial)', type: 'text', req: true },
+    { k: 'razon_social', l: 'Razón social', type: 'text', req: true },
+    { k: 'domicilio', l: 'Domicilio fiscal', type: 'area', req: true },
+    { k: 'coordinador', l: 'Coordinador de la Unidad Interna', type: 'text', req: true },
+    { k: 'fecha', l: 'Fecha', type: 'date' },
+    { k: 'licencia', l: 'Número de licencia de funcionamiento', type: 'text' },
+    { k: 'superficie_construccion', l: 'Superficie de construcción', type: 'num', u: 'm²', req: true },
+    { k: 'superficie_terreno', l: 'Superficie de terreno', type: 'num', u: 'm²' },
+    { k: 'turnos', l: 'Turnos de trabajo', type: 'int', req: true },
+    { k: 'trabajadores_turno', l: 'Cantidad de trabajadores por turno', type: 'int', req: true },
+    { k: 'turnos_detalle', l: 'Horario y trabajadores por turno', type: 'list', help: 'Un renglón por turno. Si los turnos tienen distinto personal, captúrelo aquí.', cols: [['inicio', 'Inicio', 'time'], ['fin', 'Fin', 'time'], ['trabajadores', 'Trabajadores', 'int']] },
+    { k: 'visitantes', l: 'Estimado de visitantes diarios', type: 'int', req: true },
+    { k: 'proveedores', l: 'Estimado de proveedores diarios', type: 'int', help: 'Capture 0 si no hay.' },
+    { k: 'altura', l: 'Altura del inmueble', type: 'num', u: 'm' },
+    { k: 'horario', l: 'Horario de trabajo', type: 'text', ph: 'De 8 a 4 y de 4 a 10' },
+    { k: 'responsable_area', l: 'Nombre del responsable del área', type: 'text' },
+    { k: 'ubicacion_exacta', l: 'Ubicación exacta', type: 'area' },
+    { k: 'foto_frente', l: 'Foto del frente', type: 'photos' },
+    { k: 'foto_derecho', l: 'Foto del lado derecho', type: 'photos' },
+    { k: 'foto_izquierdo', l: 'Foto del lado izquierdo', type: 'photos' },
+  ] },
+  { id: 'p3', t: 'Colindancias y ubicación', f: [
+    { k: 'col_norte', l: 'Colindancia al norte', type: 'text' }, { k: 'foto_norte', l: 'Foto lado norte', type: 'photos' },
+    { k: 'col_sur', l: 'Colindancia al sur', type: 'text' }, { k: 'foto_sur', l: 'Foto lado sur', type: 'photos' },
+    { k: 'col_este', l: 'Colindancia al este', type: 'text' }, { k: 'foto_este', l: 'Fotos lado este', type: 'photos' },
+    { k: 'col_oeste', l: 'Colindancia al oeste', type: 'text' }, { k: 'foto_oeste', l: 'Fotos lado oeste', type: 'photos' },
+    { k: 'coords', l: 'Coordenadas geográficas', type: 'latlng' },
+    { k: 'foto_ubicacion', l: 'Imagen de la ubicación (captura del mapa)', type: 'photos' },
+    { k: 'descripcion_instalaciones', l: 'Descripción de las instalaciones', type: 'area' },
+    { k: 'fotos_instalaciones', l: 'Fotos de las instalaciones', type: 'photos' },
+  ] },
+  { id: 'p4', t: 'Brigadas y directorio', f: [
+    { k: 'brigadistas', l: 'Integrantes de la UIPC y brigadistas', type: 'list', help: 'Elija el puesto o la brigada de cada persona y marque quién es jefe de su brigada. Con esta lista se arman el directorio (3.1), el censo de brigadistas (3.2) y el organigrama.', cols: [['nombre', 'Nombre', 'text'], ['cargo', 'Puesto o brigada', 'sel', CARGOS], ['jefe', '¿Jefe de brigada?', 'sel', ['Sí', 'No']], ['telefono', 'Teléfono (confidencial)', 'tel']] },
+    { k: 'telefono_local', l: 'Teléfono del local', type: 'tel' },
+    { k: 'dir_info', l: 'Directorio de teléfonos de los brigadistas', type: 'info', text: 'En el directorio solo aparecen los puestos que tengan nombre; los vacíos se quitan de la tabla. En el PIPC los teléfonos aparecen como CONFIDENCIAL.' },
+    { k: 'colores', l: 'Colores de identificación por brigada', type: 'colores', help: 'Aparecen todas las brigadas. Si deja un color vacío se usa el del PIPC base (cuando lo trae). Estos colores también pintan el organigrama.' },
+    { k: 'id_resguardo', l: 'Lugar de resguardo del equipo de identificación', type: 'text' },
+  ] },
+  { id: 'p5', t: 'Equipos de emergencia', f: [
+    { k: 'botiquin_tipo', l: 'Tipo de botiquín', type: 'text', ph: 'Individual' }, { k: 'botiquin_cantidad', l: 'Cantidad de botiquines', type: 'int' }, { k: 'foto_botiquin', l: 'Fotos del botiquín', type: 'photos' },
+    { k: 'foto_equipo_emergencia', l: 'Fotos del equipo de emergencia (opcional)', type: 'photos', max: 4 },
+    { k: 'equipo_medico', l: 'Equipo médico disponible', type: 'area' }, { k: 'foto_equipo_medico', l: 'Fotos del equipo médico disponible (opcional)', type: 'photos', max: 4 },
+    { k: 'extintores', l: 'Extintores', type: 'list', cols: [['tipo', 'Tipo', 'sel', ['PQS', 'CO2', 'K', 'Agua', 'Otro']], ['capacidad', 'Capacidad (kg)', 'num'], ['cantidad', 'Cantidad', 'int'], ['recarga', 'Última recarga', 'date']] },
+    { k: 'foto_extintores', l: 'Fotos de extintores (opcional)', type: 'photos', max: 4 },
+    { k: 'hidrantes_cantidad', l: 'Cantidad de hidrantes', type: 'int' }, { k: 'hidrantes_tipo', l: 'Tipo de hidrantes', type: 'text' }, { k: 'foto_hidrantes', l: 'Fotos de hidrantes', type: 'photos' },
+    { k: 'detectores_cantidad', l: 'Cantidad de detectores de humo', type: 'int' }, { k: 'detectores_tipo', l: 'Tipo de detectores de humo', type: 'text' }, { k: 'foto_detectores', l: 'Foto de detectores de humo', type: 'photos' },
+    { k: 'alarmas_cantidad', l: 'Cantidad de estaciones de alarma', type: 'int' }, { k: 'alarmas_tipo', l: 'Tipo de estaciones de alarma', type: 'text' }, { k: 'foto_alarmas', l: 'Foto de estaciones de alarma', type: 'photos' },
+    { k: 'sistema_alertamiento', l: 'Tipo de alerta con que se cuenta', type: 'multi', opts: SISTEMAS_ALERTA, help: 'Puede marcar varios. Se marcan con X en la tabla “Sistema de alertamiento”.' },
+    { k: 'codigos_alerta', l: 'Código de alertas por colores', type: 'list', help: 'Un renglón por código: por ejemplo, Código rojo = incendio, Código verde = evacuación. Va en la tabla de códigos de la sección Alertamiento y en la guía de simulacro.', cols: [['codigo', 'Nombre del código', 'text'], ['color', 'Color', 'sel', COLOR_OPTS], ['significado', 'Significado o acción', 'text']] },
+    { k: 'lamparas_cantidad', l: 'Cantidad de lámparas de emergencia', type: 'int' }, { k: 'lamparas_tipo', l: 'Tipo de lámparas de emergencia', type: 'text' }, { k: 'foto_lamparas', l: 'Fotos de lámparas de emergencia', type: 'photos' },
+    { k: 'salidas_cantidad', l: 'Cantidad de salidas de emergencia', type: 'int' }, { k: 'salidas_tipo', l: 'Tipo de salidas de emergencia', type: 'text' }, { k: 'foto_salidas', l: 'Fotos de salidas de emergencia', type: 'photos' },
+    { k: 'puntos_cantidad', l: 'Cantidad de puntos de reunión', type: 'int' }, { k: 'puntos_tipo', l: 'Tipo / ubicación de puntos de reunión', type: 'text', ph: 'Estacionamiento' }, { k: 'foto_puntos', l: 'Fotos de puntos de reunión', type: 'photos' },
+    { k: 'eqbrig_cantidad', l: 'Cantidad de equipo de brigadistas', type: 'int' }, { k: 'eqbrig_tipo', l: 'Tipo de equipo de brigadistas', type: 'text' }, { k: 'foto_eqbrig', l: 'Fotos del equipo de brigadistas (opcional)', type: 'photos', max: 4 },
+    { k: 'directorios_cantidad', l: 'Cantidad de directorios de emergencias', type: 'int' },
+  ] },
+  { id: 'p6', t: 'Riesgo de incendio (NOM-002-STPS-2010)', f: [
+    { k: 'inc_info', type: 'info', l: 'Inflamable o combustible', text: 'Inflamable: arde con mucha facilidad; sus vapores se encienden con una chispa a temperatura ambiente (punto de inflamación menor a 37.8 °C). Ejemplos: gasolina, alcohol, thinner, acetona, solventes. Combustible: también arde, pero primero necesita calentarse (punto de inflamación de 37.8 °C o más). Ejemplos: diésel, aceite de cocina, aceites lubricantes, queroseno. Criterio de la NOM-002-STPS-2010.' },
+    { k: 'superficie_construida', l: 'Superficie construida', type: 'num', u: 'm²', help: 'Se prellena con la superficie de construcción del paso 2.' },
+    { k: 'fuente_superficie', l: '¿De dónde sale este dato?', type: 'text', ph: 'Licencia, planos, medición en sitio…' },
+    { k: 'inv_gases', l: 'Inventario de gases inflamables', type: 'num', u: 'L', help: 'Gases que arden: gas LP, gas natural, acetileno, hidrógeno. Capacidad total de tanques y cilindros.' },
+    { k: 'fuente_gases', l: '¿Por qué este valor y de dónde lo obtuvo?', type: 'text', ph: 'Ej. tanque estacionario de 300 L según placa' },
+    { k: 'inv_liq_inflamables', l: 'Inventario de líquidos inflamables', type: 'num', u: 'L', help: 'Gasolina, alcohol, thinner, acetona, solventes y pinturas base solvente.' },
+    { k: 'fuente_liq_inflamables', l: '¿Por qué este valor y de dónde lo obtuvo?', type: 'text', ph: 'Ej. inventario de almacén' },
+    { k: 'inv_liq_combustibles', l: 'Inventario de líquidos combustibles', type: 'num', u: 'L', help: 'Diésel, aceite de cocina, aceites lubricantes, queroseno.' },
+    { k: 'fuente_liq_combustibles', l: '¿Por qué este valor y de dónde lo obtuvo?', type: 'text', ph: 'Ej. facturas de compra del último mes' },
+    { k: 'inv_solidos', l: 'Inventario de sólidos combustibles, incluido el mobiliario', type: 'num', u: 'kg', help: 'Madera, papel, cartón, telas, plásticos, hule y mobiliario. Base de la plantilla: 60 kg por trabajador en oficinas y áreas similares.' },
+    { k: 'fuente_solidos', l: '¿Por qué este valor y de dónde lo obtuvo?', type: 'text', ph: 'Ej. 30 trabajadores × 60 kg' },
+    { k: 'inv_piroforicos', l: 'Inventario de materiales pirofóricos y explosivos', type: 'num', u: 'kg', help: 'Arden solos al contacto con el aire o explotan: pólvora, pirotecnia, algunos metales en polvo.' },
+    { k: 'fuente_piroforicos', l: '¿Por qué este valor y de dónde lo obtuvo?', type: 'text', ph: 'Ej. no se manejan en el inmueble' },
+    { k: 'nom002', l: 'Grado de riesgo de incendio', type: 'nom002' },
+  ] },
+  { id: 'p7', t: 'Revisión estructural', f: [
+    { k: 'estr', l: 'Elementos estructurales', type: 'estr' },
+    { k: 'foto_danos_estr', l: 'Foto de daños', type: 'photos' },
+  ] },
+  { id: 'p8', t: 'Escaleras', f: [
+    { k: 'esc_homogeneas', l: 'Escaleras homogéneas', type: 'yn' }, { k: 'esc_barandales', l: 'Cuenta con barandales', type: 'yn' },
+    { k: 'esc_pasamanos', l: 'Cuenta con pasamanos', type: 'yn' }, { k: 'esc_cintas', l: 'Cintas antiderrapantes', type: 'yn' },
+    { k: 'esc_iluminacion', l: 'Iluminación artificial', type: 'sel', opts: ['Bueno', 'Regular', 'Malo'] },
+    { k: 'esc_danos', l: 'Tipo de daños en escaleras', type: 'text' }, { k: 'esc_material', l: 'Material de construcción de escaleras', type: 'text' },
+  ] },
+  { id: 'p9', t: 'Riesgos no estructurales e instalaciones', f: [
+    { k: 'noestr', l: 'Elementos a evaluar', type: 'noestr' },
+    { k: 'foto_danos', l: 'Fotos de daños detectados', type: 'photos' },
+  ] },
+  { id: 'p10', t: 'Señalización, zonas y preparación', f: [
+    { k: 'senalizacion', l: 'Señalización (estado general)', type: 'area' }, { k: 'foto_senalizacion', l: 'Fotos de señalizaciones (opcional)', type: 'photos', max: 4 },
+    { k: 'zonas_mayor', l: 'Zonas de mayor riesgo', type: 'list', cols: [['texto', 'Zona', 'text']] },
+    { k: 'zonas_menor', l: 'Zonas de menor riesgo', type: 'list', cols: [['texto', 'Zona', 'text']] },
+    { k: 'gas_lp', l: '¿El local cuenta con tanque de gas LP u otros?', type: 'yn' }, { k: 'gas_lp_capacidad', l: 'Capacidad del tanque', type: 'text', show: d => d.gas_lp === 'Sí' },
+    { k: 'personal_capacitado', l: '¿Qué personal se encuentra capacitado para situaciones de emergencia?', type: 'area' },
+    { k: 'punto_reunion_senalizado', l: '¿Se tiene informado y señalizado dónde se encuentra el punto de reunión?', type: 'yn' },
+    { k: 'simulacros_realizados', l: '¿Se han realizado simulacros?', type: 'yn' },
+    { k: 'simulacro_fecha', l: 'Fecha del último simulacro', type: 'date', show: d => d.simulacros_realizados === 'Sí' },
+    { k: 'simulacro_hipotesis', l: 'Hipótesis del último simulacro', type: 'text', show: d => d.simulacros_realizados === 'Sí' },
+    { k: 'foto_simulacro', l: 'Evidencia del simulacro (fotos)', type: 'photos', show: d => d.simulacros_realizados === 'Sí' },
+  ] },
+  { id: 'p11', t: 'Datos complementarios para el PIPC', opt: true, f: [
+    { k: 'c_info', type: 'info', text: 'Opcional. Lo que quede vacío aparece en el Word resaltado en amarillo como [POR COMPLETAR] para llenarlo a mano.' },
+    { k: 'logo', l: 'Logotipo de la empresa (encabezado)', type: 'logo' },
+    { k: 'emision', l: 'Mes y año de emisión del PIPC', type: 'month' },
+    { k: 'giro', l: 'Giro o actividad', type: 'text', ph: 'Parque, restaurante, oficina…' },
+    { k: 'tipo_inmueble', l: 'Tipo de inmueble', type: 'sel', opts: ['Oficina', 'Local comercial', 'Hotel', 'Parque', 'Restaurante', 'Bodega', 'Otro'] },
+    { k: 'propietario_predio', l: 'El predio es propiedad de…', type: 'text' },
+    { k: 'ciudad', l: 'Ciudad', type: 'text', help: 'Si se deja vacío se usa la ciudad del municipio.' },
+    { k: 'niveles', l: 'Número de niveles del inmueble', type: 'int' },
+    { k: 'servicios', l: 'Servicios con que cuenta', type: 'text', ph: 'Energía eléctrica, agua potable, drenaje…' },
+    { k: 'vias_acceso', l: 'Vías de acceso', type: 'text' },
+    { k: 'sistema_constructivo', l: 'Sistema constructivo', type: 'area' },
+    { k: 'inst_hidrosanitaria', l: 'Instalación hidrosanitaria', type: 'text' }, { k: 'inst_electrica', l: 'Instalación eléctrica', type: 'text' }, { k: 'inst_aire', l: 'Aire acondicionado', type: 'text' },
+    { k: 'areas', l: 'Relación de trabajadores por área', type: 'list', cols: [['area', 'Área', 'text'], ['colaboradores', 'Colaboradores', 'int']] },
+    { k: 'eq_ferula_espinal', l: 'Férula espinal completa (existencia)', type: 'int' }, { k: 'eq_ferulas_extremidades', l: 'Férulas para extremidades', type: 'int' },
+    { k: 'eq_collarin', l: 'Collarín cervical', type: 'int' }, { k: 'eq_sujetador_arana', l: 'Sujetador corporal tipo araña', type: 'int' },
+    { k: 'g_circ', l: 'Riesgos circundantes', type: 'grid', grid: 'circ', help: 'Lo que no marque se integra como riesgo bajo.' },
+    { k: 'g_fenomenos', type: 'grid', grid: 'fenomenos', help: 'Una sola captura llena el concentrado, las tablas de fenómenos y el “RIESGO ___” de cada fenómeno. Sin grado: si está expuesto queda pendiente; si no está expuesto se integra como riesgo bajo.' },
+    { k: 'prob_accidente_vial', l: 'Probabilidad de accidente vial que afecte las instalaciones', type: 'sel', opts: ['baja', 'media', 'alta'] },
+    { k: 'g_senal', type: 'grid', grid: 'senal' },
+    { k: 'salidas_grid', l: 'Condición de las salidas de emergencia', type: 'salidas' },
+    { k: 'calendario', l: 'Calendario de actividades (meses)', type: 'cal' },
+    { k: 'simulacros_prog', l: 'Cronograma de simulacros (mínimo 2 al año)', type: 'list', cols: [['fecha', 'Fecha', 'date'], ['hipotesis', 'Hipótesis', 'text']] },
+    { k: 'ps_tabla', l: 'Cómo calificar probabilidad y severidad', type: 'tabla', head: ['Valor', 'Probabilidad', 'Severidad'], rows: [
+      ['1', 'Baja: poco probable; no ha ocurrido o ocurre muy rara vez.', 'Leve: lesión menor o de primeros auxilios; daño material mínimo.'],
+      ['2', 'Media: puede ocurrir alguna vez; ya ocurrió aquí o en lugares similares.', 'Moderada: incapacidad temporal; daño que afecta parte de la operación.'],
+      ['3', 'Alta: muy probable; ocurre con frecuencia.', 'Grave: incapacidad permanente o muerte; daño mayor o suspensión de la operación.']],
+      foot: 'Nivel = probabilidad × severidad: 1 a 2 bajo, 3 a 4 medio, 6 a 9 alto. Esta tabla también va en el PIPC.' },
+    { k: 'puestos', l: 'Plan de contingencias: evaluación por puesto', type: 'list', cols: [['puesto', 'Puesto / área', 'text'], ['actividades', 'Actividades', 'text'], ['peligros', 'Peligros', 'text'], ['expuestas', 'Personas expuestas', 'int'], ['probabilidad', 'Probabilidad (1-3)', 'sel', ['1', '2', '3']], ['severidad', 'Severidad (1-3)', 'sel', ['1', '2', '3']]] },
+    { k: 'pc_medidas_puesto', l: 'Medidas específicas por puesto', type: 'area' },
+    { k: 'sedes', l: 'Sedes alternas', type: 'list', cols: [['requerimiento', 'Requerimiento', 'text'], ['alternativa', 'Alternativa', 'text'], ['reducida', 'Opción reducida', 'text']] },
+    { k: 'sucesion', l: 'Línea de sucesión de mando', type: 'list', max: 5, cols: [['nombre', 'Puesto o persona', 'text']] },
+    { k: 'respaldo_periodicidad', l: 'Respaldo de información: periodicidad', type: 'text', ph: 'semanal' },
+    { k: 'respaldo_medio', l: 'Respaldo de información: medio', type: 'text', ph: 'nube' },
+    { k: 'respaldo_responsable', l: 'Respaldo de información: responsable', type: 'text' },
+    { k: 'fotos_capacitacion', l: 'Fotos de capacitaciones de brigadistas', type: 'photos' },
+  ] },
+];
+const FIELD = {};
+for (const s of STEPS) for (const f of s.f) FIELD[f.k] = Object.assign(f, { step: s.id });
+const REQUIRED = ['municipio', 'nombre_comercial', 'razon_social', 'domicilio', 'coordinador', 'superficie_construccion', 'turnos', 'trabajadores_turno', 'visitantes'];
+</script>
+<script>
+/* Mapeo FORMATO -> marcadores del PIPC base, cálculos y validaciones normativas. */
+const num = v => (v === '' || v === null || v === undefined || isNaN(+v)) ? null : +v;
+const fmt = v => v === null || v === undefined ? '' : Number(v).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+const ORD = ['PRIMER', 'SEGUNDO', 'TERCER', 'CUARTO', 'QUINTO', 'SEXTO'];
+
+function turnosInfo(d) {
+  const t = num(d.turnos) || 0;
+  const det = (d.turnos_detalle || []).filter(x => x && (x.inicio || x.fin || x.trabajadores));
+  const porTurno = num(d.trabajadores_turno);
+  const trab = det.length && det.some(x => num(x.trabajadores) !== null)
+    ? det.reduce((s, x) => s + (num(x.trabajadores) || 0), 0)
+    : (porTurno !== null ? porTurno * Math.max(t, 1) : null);
+  return { t, det, porTurno, trab };
+}
+function aforo(d) {
+  const { trab } = turnosInfo(d);
+  const v = num(d.visitantes), p = num(d.proveedores) || 0;
+  if (v === null && trab === null) return null;
+  return (v || 0) + p + (trab || 0);   // visitantes + proveedores + trabajadores por turno × turnos
+}
+const NOM002 = [
+  ['superficie', 'Superficie construida', 'm²', 3000, d => num(d.superficie_construida ?? d.superficie_construccion)],
+  ['gases', 'Gases inflamables', 'L', 3000, d => num(d.inv_gases)],
+  ['liq_inflamables', 'Líquidos inflamables', 'L', 1400, d => num(d.inv_liq_inflamables)],
+  ['liq_combustibles', 'Líquidos combustibles', 'L', 2000, d => num(d.inv_liq_combustibles)],
+  ['solidos', 'Sólidos combustibles', 'kg', 15000, d => num(d.inv_solidos)],
+  ['piroforicos', 'Pirofóricos y explosivos', 'kg', 0, d => num(d.inv_piroforicos)],
+];
+function nom002(d) {
+  const rows = NOM002.map(([k, l, u, lim, get]) => {
+    const v = get(d);
+    const alto = v === null ? null : (k === 'piroforicos' ? v > 0 : v >= lim);
+    return { k, l, u, lim, v, grado: alto === null ? null : (alto ? 'Alto' : 'Ordinario') };
+  });
+  const altura = num(d.altura);
+  // fórmula de materiales combustibles (Tabla A1): Σ inventario / límite de riesgo alto; 1 o más = riesgo alto
+  const terms = rows.filter(r => ['gases', 'liq_inflamables', 'liq_combustibles', 'solidos'].includes(r.k)).map(r => ({ k: r.k, v: r.v || 0, lim: r.lim, q: Math.round(100 * (r.v || 0) / r.lim) / 100 }));
+  const suma = Math.round(100 * terms.reduce((s, t) => s + (t.v / t.lim), 0)) / 100;
+  const anyData = rows.some(r => r.v !== null);
+  const anyAlto = rows.some(r => r.grado === 'Alto') || (altura !== null && altura >= 30) || (anyData && suma >= 1);
+  const complete = rows.every(r => r.v !== null);
+  return { rows, terms, suma, calculado: anyAlto ? 'Alto' : (complete ? 'Ordinario' : (anyData ? 'Ordinario' : null)), altura30: altura !== null && altura >= 30 };
+}
+function cargoKey(c) {
+  return { 'Coordinador de la UIPC': 'coordinador', 'Suplente del coordinador': 'suplente_coordinador', 'Responsable del inmueble': 'responsable_inmueble', 'Suplente del responsable': 'suplente_responsable', 'Jefe de edificio 1': 'jefe_edificio_1', 'Jefe de edificio 2': 'jefe_edificio_2', 'Jefe de edificio 3': 'jefe_edificio_3' }[c];
+}
+// cargo de la lista -> clave de brigada (acepta el valor anterior "Brigadista multibrigada")
+function brigadaDe(cargo) {
+  if (!cargo) return null;
+  if (/multibrigada/i.test(cargo)) return 'mul';
+  const b = BRIGADAS.find(x => cargo.toLowerCase() === ('brigadista de ' + x[1]).toLowerCase());
+  return b ? b[0] : null;
+}
+function colorDe(d, k) {
+  const c = d.colores || {};
+  if (c[k]) return c[k];
+  if (k === 'coordinador') return d.id_color_coordinador || '';
+  if (k === 'mul' && d.id_color_multibrigada) return d.id_color_multibrigada;
+  return (BRIGADAS.find(b => b[0] === k) || [])[2] || '';
+}
+const hexDe = name => COLORES[(String(name || '').trim().replace(/^./, c => c.toUpperCase()))] || null;
+function orgData(d) {
+  const brig = (d.brigadistas || []).filter(b => b && b.nombre);
+  const role = c => (brig.find(b => b.cargo === c) || {}).nombre || '';
+  const brigadas = BRIGADAS.map(([k, n]) => {
+    const ms = brig.filter(b => brigadaDe(b.cargo) === k);
+    const jefe = ms.find(b => b.jefe === 'Sí') || null;
+    return { k, nombre: n, color: hexDe(colorDe(d, k)) || 'D9D9D9', jefe: jefe ? jefe.nombre : '', miembros: ms.filter(b => b !== jefe).map(b => b.nombre) };
+  }).filter(b => b.jefe || b.miembros.length);
+  return { coord: role('Coordinador de la UIPC') || d.coordinador || '', suplente: role('Suplente del coordinador'), responsable: role('Responsable del inmueble'), coordColor: hexDe(colorDe(d, 'coordinador')) || '002060', brigadas };
+}
+const NIV2OPT = { 'Sin riesgo': 'bajo', 'Riesgo bajo': 'bajo', 'Riesgo medio': 'medio', 'Riesgo alto': 'alto' };
+const NIV2COND = { 'Sin riesgo': 'bueno', 'Riesgo bajo': 'bueno', 'Riesgo medio': 'regular', 'Riesgo alto': 'malo', 'No hay': 'no_hay' };
+
+/* Etiquetas legibles de cada marcador para [POR COMPLETAR: …] y el reporte */
+function labelsFor(manifest) {
+  const L = {};
+  for (const k of Object.keys(manifest.sections)) L[k] = k;
+  for (const [k, f] of Object.entries(FIELD)) if (f.l) L[k] = f.l;
+  Object.assign(L, {
+    'uipc.coordinador': 'Coordinador de la UIPC', 'uipc.suplente_coordinador': 'Suplente del coordinador', 'uipc.responsable_inmueble': 'Responsable del inmueble',
+    'uipc.suplente_responsable': 'Suplente del responsable', 'uipc.jefe_edificio_1': 'Jefe de edificio 1', 'uipc.jefe_edificio_2': 'Jefe de edificio 2', 'uipc.jefe_edificio_3': 'Jefe de edificio 3',
+    '@turnos.etiqueta': 'Turno', '@turnos.inicio': 'Hora de inicio del turno', '@turnos.fin': 'Hora de fin del turno', '@brigadistas.nombre': 'Brigadistas multibrigada',
+    '@areas.area': 'Área', '@areas.colaboradores': 'Colaboradores por área', 'empleados_turno': 'Empleados por turno', 'aforo_maximo': 'Aforo máximo',
+    'eq.botiquin': 'Botiquines', 'eq.ferula_espinal': 'Férula espinal', 'eq.ferulas_extremidades': 'Férulas para extremidades', 'eq.collarin': 'Collarín cervical', 'eq.sujetador_arana': 'Sujetador tipo araña',
+    'eq.extintores': 'Extintores', 'eq.hidrantes': 'Hidrantes', 'eq.directorios': 'Directorios de emergencia', 'personas_base_solidos': 'Trabajadores diarios (base 60 kg)',
+    'elaborador_nombre': 'Nombre del elaborador (perfil)', 'elaborador_cargo': 'Cargo del elaborador (perfil)', 'mes_emision': 'Mes de emisión', 'anio_emision': 'Año de emisión',
+    'total_trabajadores': 'Total de trabajadores', 'latitud': 'Latitud', 'longitud': 'Longitud', 'riesgo_incendio': 'Grado de riesgo de incendio',
+    '@zonas_menor.texto': 'Zonas de menor riesgo', '@zonas_mayor.texto': 'Zonas de mayor riesgo', '@puestos.puesto': 'Puesto / área', '@puestos.actividades': 'Actividades',
+    '@puestos.peligros': 'Peligros', '@puestos.expuestas': 'Personas expuestas', '@puestos.probabilidad': 'Probabilidad', '@puestos.severidad': 'Severidad', '@puestos.nivel': 'Nivel de riesgo',
+    '@sedes.requerimiento': 'Sede alterna: requerimiento', '@sedes.alternativa': 'Sede alterna: alternativa', '@sedes.reducida': 'Sede alterna: opción reducida',
+    'img:inmueble': 'Fotos del inmueble', 'img:ubicacion': 'Imagen de la ubicación', 'img:senalizacion': 'Fotos de señalización', 'img:incendio': 'Fotos de equipo contra incendio',
+    'img:auxilios': 'Fotos de primeros auxilios', 'img:brigadistas': 'Fotos de equipo de brigadistas', 'salidas_cantidad': 'Número de salidas de emergencia',
+    'img:colindancias': 'Fotos de las colindancias', 'img:equipo_emergencia': 'Fotos del equipo de emergencia', '@brigadistas.cargo': 'Brigada', '@colores.texto': 'Color de identificación',
+    '@alertas.codigo': 'Código de alerta', '@alertas.color': 'Color del código', '@alertas.significado': 'Significado del código', 'guia_titulo': 'Hipótesis del simulacro (cronograma)',
+    'formula_valor': 'Resultado de la fórmula (inventarios del paso 6)',
+  });
+  for (const [k, l] of FENOMENOS_41) L['riesgo.' + k] = 'Nivel de riesgo: ' + l.toLowerCase();
+  for (let i = 1; i <= 5; i++) L['sucesion.' + i] = 'Línea de sucesión, posición ' + i;
+  for (const k of ['coordinador', 'suplente_coordinador', 'responsable_inmueble', 'suplente_responsable', 'jefe_edificio_1', 'jefe_edificio_2', 'jefe_edificio_3']) L['dir:uipc.' + k] = L['uipc.' + k];
+  for (const r of NOM002) { L[`nom002.${r[0]}.valor`] = 'NOM-002 valor: ' + r[1]; L[`nom002.${r[0]}.grado`] = 'NOM-002 grado: ' + r[1]; L['calc.' + r[0]] = 'Descripción del cálculo: ' + r[1]; }
+  return L;
+}
+
+function buildData(exp, perfil, manifest, photosResolved, logo) {
+  const d = exp.d || {}; const muni = MUNICIPIOS[d.municipio];
+  const vals = {}; const lists = {}; const grids = {};
+  const put = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') vals[k] = String(v); };
+  ['nombre_comercial', 'razon_social', 'domicilio', 'licencia', 'coordinador', 'propietario_predio', 'servicios', 'vias_acceso', 'ubicacion_exacta',
+    'descripcion_instalaciones', 'sistema_constructivo', 'inst_hidrosanitaria', 'inst_electrica', 'inst_aire', 'col_norte', 'col_sur', 'col_este', 'col_oeste',
+    'id_resguardo', 'pc_medidas_puesto', 'respaldo_periodicidad', 'respaldo_medio', 'respaldo_responsable',
+    'prob_accidente_vial', 'niveles'].forEach(k => put(k, d[k]));
+  put('id_color_coordinador', colorDe(d, 'coordinador').toLowerCase());
+  put('ciudad', d.ciudad || (muni && muni.ciudad));
+  put('superficie_construccion', fmt(num(d.superficie_construccion)));
+  put('superficie_terreno', fmt(num(d.superficie_terreno)));
+  put('altura', fmt(num(d.altura)));
+  const ti = turnosInfo(d);
+  put('turnos', ti.t || '');
+  put('total_trabajadores', ti.trab);
+  put('personas_base_solidos', ti.trab);
+  put('visitantes', num(d.visitantes)); put('proveedores', d.proveedores === '' || d.proveedores == null ? '' : num(d.proveedores));
+  put('empleados_turno', ti.porTurno !== null ? ti.porTurno : (ti.det.length ? Math.round(ti.trab / ti.det.length) : ''));
+  put('aforo_maximo', aforo(d));
+  if (d.coords) { put('latitud', d.coords.lat ? 'Latitud: ' + d.coords.lat : ''); put('longitud', d.coords.lng ? 'Longitud: ' + d.coords.lng : ''); }
+  // sin detalle por turno, se intenta leer el horario capturado ("De 8 a 4 y de 4 a 10")
+  const hh = h => /:/.test(h) ? h : h + ':00';
+  const parsed = [...String(d.horario || '').matchAll(/(\d{1,2}(?::\d{2})?)\s*(?:a|-|–)\s*(\d{1,2}(?::\d{2})?)/g)].map(m => ({ inicio: hh(m[1]), fin: hh(m[2]) }));
+  const src = ti.det.length ? ti.det : parsed;
+  lists.turnos = Array.from({ length: Math.max(ti.t, src.length, 1) }, (_, i) => {
+    const x = src[i] || {};
+    return { etiqueta: (ORD[i] || (i + 1) + '°') + ' TURNO', inicio: x.inicio || '', fin: x.fin || '' };
+  });
+  // UIPC y brigadistas
+  const brig = (d.brigadistas || []).filter(b => b && b.nombre);
+  const byRole = {};
+  for (const b of brig) { const k = cargoKey(b.cargo); if (k && !byRole[k]) byRole[k] = b.nombre; }
+  if (!byRole.coordinador && d.coordinador) byRole.coordinador = d.coordinador;
+  for (const k of ['coordinador', 'suplente_coordinador', 'responsable_inmueble', 'suplente_responsable', 'jefe_edificio_1', 'jefe_edificio_2', 'jefe_edificio_3']) put('uipc.' + k, byRole[k]);
+  lists.brigadistas = brig.filter(b => brigadaDe(b.cargo)).map(b => {
+    const n = BRIGADAS.find(x => x[0] === brigadaDe(b.cargo))[1].toUpperCase();
+    return { nombre: b.nombre, cargo: (b.jefe === 'Sí' ? 'JEFE DE BRIGADA DE ' : 'BRIGADA DE ') + n };
+  });
+  lists.colores = BRIGADAS.map(([k, n]) => {
+    const c = colorDe(d, k);
+    return c ? { texto: `${nomBrig(n)}: ${c.toLowerCase()}` } : { texto: `${nomBrig(n)}: [POR COMPLETAR: color]`, _hl: true };
+  });
+  lists.alertas = (d.codigos_alerta || []).filter(a => a && (a.codigo || a.significado)).map(a => ({ codigo: a.codigo, color: a.color, significado: a.significado, muestra: hexDe(a.color) || '' }));
+  lists.areas = (d.areas || []).filter(a => a && a.area);
+  lists.zonas_mayor = (d.zonas_mayor || []).filter(z => z && z.texto);
+  lists.zonas_menor = (d.zonas_menor || []).filter(z => z && z.texto);
+  lists.sedes = (d.sedes || []).filter(s => s && (s.requerimiento || s.alternativa));
+  lists.puestos = (d.puestos || []).filter(p => p && p.puesto).map(p => {
+    const n = (num(p.probabilidad) || 0) * (num(p.severidad) || 0);
+    return Object.assign({}, p, { nivel: n ? (n >= 6 ? 'Alto' : n >= 3 ? 'Medio' : 'Bajo') + ` (${n})` : '' });
+  });
+  (d.sucesion || []).slice(0, 5).forEach((s, i) => s && put('sucesion.' + (i + 1), s.nombre));
+  // equipo
+  const ext = (d.extintores || []).filter(e => e && (e.cantidad || e.tipo));
+  const extTotal = ext.reduce((s, e) => s + (num(e.cantidad) || 0), 0);
+  put('eq.botiquin', num(d.botiquin_cantidad) !== null ? `${d.botiquin_cantidad}${d.botiquin_tipo ? ' (' + d.botiquin_tipo + ')' : ''}` : d.botiquin_tipo);
+  put('eq.extintores', ext.length ? `${extTotal} (${ext.map(e => `${e.cantidad || '?'} ${e.tipo || ''} ${e.capacidad ? e.capacidad + ' kg' : ''}`.trim()).join(', ')})` : '');
+  put('eq.hidrantes', d.hidrantes_cantidad !== undefined && d.hidrantes_cantidad !== '' ? d.hidrantes_cantidad + (d.hidrantes_tipo ? ' (' + d.hidrantes_tipo + ')' : '') : '');
+  put('eq.directorios', d.directorios_cantidad);
+  put('eq.ferula_espinal', d.eq_ferula_espinal); put('eq.ferulas_extremidades', d.eq_ferulas_extremidades);
+  put('eq.collarin', d.eq_collarin); put('eq.sujetador_arana', d.eq_sujetador_arana);
+  put('salidas_cantidad', d.salidas_cantidad);
+  // NOM-002
+  const n2 = nom002(d);
+  for (const r of n2.rows) {
+    if (r.v !== null) {
+      put(`nom002.${r.k}.valor`, fmt(r.v)); put(`nom002.${r.k}.grado`, r.grado.toUpperCase());
+      const fuente = d['fuente_' + r.k];
+      put('calc.' + r.k, (r.k === 'piroforicos' ? (r.v > 0 ? `${fmt(r.v)} kg: cualquier cantidad implica riesgo ALTO` : 'No se manejan: riesgo ORDINARIO')
+        : `${fmt(r.v)} ${r.u} ${r.v >= r.lim ? '≥' : '<'} ${fmt(r.lim)} ${r.u}: riesgo ${r.grado.toUpperCase()}`) + (fuente ? `\nOrigen del dato: ${fuente}` : ''));
+    }
+  }
+  if (n2.rows.some(r => r.v !== null)) put('formula_valor', n2.suma.toFixed(2));
+  put('riesgo_incendio', (d.riesgo_incendio_confirmado || n2.calculado || '').toUpperCase());
+  // fenómenos: una sola captura (concentrado) llena concentrado, tablas 4.1 y RIESGO ___
+  const fz = d.g_fenomenos || {};
+  for (const [k, , , conc, fen, r41] of FENOMENOS) {
+    const x = fz[k] || {}; const exp_ = x.expuesto; const gr = x.grado || (exp_ === 'no' ? 'bajo' : '');
+    if (conc) { if (exp_) grids[`concentrado.${conc}.aplica`] = exp_; if (gr) grids[`concentrado.${conc}.grado`] = gr.toUpperCase(); }
+    if (fen) {
+      if (exp_) { grids[`${fen}.expuesto`] = exp_; grids[`${fen}.plan`] = exp_ === 'si' ? 'si' : 'na'; }
+      if (x.medida) grids[`${fen}.medida`] = x.medida;
+    }
+    for (const r of r41) put('riesgo.' + r, gr.toUpperCase());
+  }
+  // perfil y fecha (el expediente puede cambiar al responsable de elaborar)
+  put('elaborador_nombre', d.elaborador_nombre || (perfil && perfil.nombre));
+  put('elaborador_cargo', d.elaborador_cargo || (perfil && perfil.cargo) || 'Asesor de Protección Civil');
+  if (d.emision) { const [y, m] = d.emision.split('-'); put('mes_emision', MESES_L[+m - 1]); put('anio_emision', y); }
+  else { const now = new Date(); put('mes_emision', MESES_L[now.getMonth()]); put('anio_emision', now.getFullYear()); }
+  // cuadrículas
+  const estr = d.estr || {};
+  for (const [k] of ESTRUCTURAL) {
+    const x = estr[k]; if (!x || !x.resp) continue;
+    grids[`estr.${k}.nivel`] = x.resp === 'No' ? 'bajo' : x.resp === 'Sí' ? (x.nivel || '').toLowerCase() || undefined : 'na';
+    if (x.resp === 'No aplica') grids[`estr.${k}.medida`] = 'No aplica' + (x.obs ? '. ' + x.obs : '');
+    else if (x.obs) grids[`estr.${k}.medida`] = x.obs;
+    if (x.dano) grids[`estr.${k}.dano`] = x.dano;
+  }
+  const ne = d.noestr || {};
+  for (const [k, , tbl, row] of NO_ESTRUCTURAL) {
+    const x = ne[k]; if (!tbl || !x || !x.nivel) continue;
+    if (tbl === 'noestr') { grids[`noestr.${row}.nivel`] = NIV2OPT[x.nivel] || 'na'; if (x.nivel === 'No hay' || x.obs) grids[`noestr.${row}.obs`] = [x.nivel === 'No hay' ? 'No hay' : '', x.obs].filter(Boolean).join('. '); }
+    else { grids[`${tbl}.${row}.cond`] = NIV2COND[x.nivel]; if (x.obs) grids[`${tbl}.${row}.obs`] = x.obs; }
+  }
+  if (d.sistema_alertamiento) grids['alerta.sistema.tipo'] = [].concat(d.sistema_alertamiento);
+  // riesgos circundantes sin capturar: riesgo bajo
+  for (const [rk] of ((manifest.meta.grids || {}).circ || [])) grids[`circ.${rk}.nivel`] = 'bajo';
+  for (const g of Object.keys(GRIDS)) {
+    if (g === 'fenomenos') continue;
+    const v = d['g_' + g] || {};
+    for (const [row, cols] of Object.entries(v)) for (const [c, val] of Object.entries(cols || {})) if (val !== '' && val != null) grids[`${g}.${row}.${c}`] = val;
+  }
+  const sg = d.salidas_grid || {};
+  for (const [row, cols] of Object.entries(sg)) for (const [c, val] of Object.entries(cols || {})) if (val) grids[`salidas.${row}.${c}`] = val;
+  // salidas que no existen: renglón marcado como 'na' para que no se resalte
+  const nSal = Math.min(num(d.salidas_cantidad) || 0, 5);
+  if (nSal) for (const [row] of SALIDAS_Q) for (let s = nSal + 1; s <= 5; s++) if (!grids[`salidas.${row}.s${s}`]) grids[`salidas.${row}.s${s}`] = 'na';
+  // calendario
+  const cal = {}; for (const [act, months] of Object.entries(d.calendario || {})) cal[act] = months;
+  // fotos
+  const P = k => (photosResolved[k] || []);
+  const cap = (k, l) => P(k).map((p, i) => Object.assign({}, p, { caption: p.caption || (P(k).length > 1 ? `${l} ${i + 1}` : l) }));
+  const images = {
+    inmueble: [...cap('foto_frente', 'Frente'), ...cap('foto_derecho', 'Lado derecho'), ...cap('foto_izquierdo', 'Lado izquierdo'),
+      ...cap('fotos_instalaciones', 'Instalaciones')],
+    colindancias: [...cap('foto_norte', 'Colindancia norte'), ...cap('foto_sur', 'Colindancia sur'), ...cap('foto_este', 'Colindancia este'), ...cap('foto_oeste', 'Colindancia oeste')],
+    equipo_emergencia: cap('foto_equipo_emergencia', 'Equipo de emergencia'),
+    ubicacion: cap('foto_ubicacion', 'Ubicación del inmueble'),
+    senalizacion: [...cap('foto_senalizacion', 'Señalización'), ...cap('foto_lamparas', 'Lámpara de emergencia'), ...cap('foto_salidas', 'Salida de emergencia'), ...cap('foto_puntos', 'Punto de reunión')],
+    incendio: [...cap('foto_extintores', 'Extintor'), ...cap('foto_hidrantes', 'Hidrante'), ...cap('foto_detectores', 'Detector de humo'), ...cap('foto_alarmas', 'Estación de alarma')],
+    auxilios: [...cap('foto_botiquin', 'Botiquín'), ...cap('foto_equipo_medico', 'Equipo médico')],
+    brigadistas: cap('foto_eqbrig', 'Equipo de brigadistas'),
+    capacitacion: cap('fotos_capacitacion', 'Capacitación'),
+    simulacro: cap('foto_simulacro', 'Simulacro'),
+  };
+  // guía de simulacro
+  const g = guion(d, vals);
+  put('guia_titulo', g.titulo);
+  return {
+    vals, lists, grids, images, logo, calendar: cal, calColor: '2E75B6', blocks: { guion: g.blocks },
+    months: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'],
+    optionalImages: ['capacitacion', 'simulacro', 'colindancias', 'equipo_emergencia', 'incendio', 'auxilios', 'brigadistas', 'senalizacion'], labels: labelsFor(manifest),
+  };
+}
+
+/* Guion de simulacro armado con lo capturado: hipótesis del cronograma, brigadas, códigos, salidas y punto de reunión */
+function guion(d, vals) {
+  const sims = (d.simulacros_prog || []).filter(s => s && (s.hipotesis || s.fecha));
+  const s0 = sims[0] || {};
+  const hip = (s0.hipotesis || d.simulacro_hipotesis || 'Incendio').trim();
+  const nombre = vals.nombre_comercial || d.nombre_comercial || 'el inmueble';
+  const tipo = /incend|fuego|conato|flama/i.test(hip) ? 'incendio' : /sism|terremot|temblor/i.test(hip) ? 'sismo' : /hurac|cicl[oó]n|tormenta tropical/i.test(hip) ? 'huracan'
+    : /gas|fuga|derrame|qu[ií]mic/i.test(hip) ? 'fuga' : /bomba|artefacto|amenaza/i.test(hip) ? 'bomba' : /lesion|herid|auxilio|desmay|m[eé]dic/i.test(hip) ? 'lesionado' : 'evacuacion';
+  const brig = (d.brigadistas || []).filter(b => b && b.nombre);
+  const has = k => brig.some(b => brigadaDe(b.cargo) === k);
+  const jefe = k => { const ms = brig.filter(b => brigadaDe(b.cargo) === k); return (ms.find(b => b.jefe === 'Sí') || ms[0] || {}).nombre; };
+  const B = (k, alt) => { const n = (BRIGADAS.find(b => b[0] === k) || [])[1]; if (has(k)) return `la brigada de ${n.toLowerCase()}${jefe(k) ? ` (${jefe(k)})` : ''}`; if (has('mul')) return `la brigada multifuncional${jefe('mul') ? ` (${jefe('mul')})` : ''}`; return alt || 'el personal designado'; };
+  const coord = vals['uipc.coordinador'] || d.coordinador || 'el Coordinador General';
+  const cods = (d.codigos_alerta || []).filter(a => a && (a.codigo || a.significado));
+  const code = re => { const c = cods.find(a => re.test((a.significado || '') + ' ' + (a.codigo || ''))); return c ? `${c.codigo || 'el código'}${c.color ? ' (' + c.color.toLowerCase() + ')' : ''}` : null; };
+  const reTipo = { incendio: /incend|fuego/i, sismo: /sism|temblor/i, huracan: /hurac|cicl/i, fuga: /gas|fuga|derrame|qu[ií]m/i, bomba: /bomba|artefacto|amenaza/i, lesionado: /lesion|m[eé]dic|herid|auxilio/i, evacuacion: /evacua/i }[tipo];
+  const cT = code(reTipo) || 'la alerta';
+  const cE = code(/evacua/i) || 'la señal de evacuación';
+  const medios = [].concat(d.sistema_alertamiento || []).filter(x => x !== 'no_se_cuenta').map(x => (SISTEMAS_ALERTA.find(o => o[0] === x) || [, x])[1].toLowerCase());
+  const medio = medios.length ? medios.join(', ').replace(/, ([^,]*)$/, ' y $1') : 'voz y radio';
+  const punto = d.puntos_tipo ? `el punto de reunión (${d.puntos_tipo})` : 'el punto de reunión';
+  const nSal = num(d.salidas_cantidad); const sal = nSal ? `las ${nSal} salida${nSal > 1 ? 's' : ''} de emergencia` : 'las salidas de emergencia';
+  const zona = ((d.zonas_mayor || []).find(z => z && z.texto) || {}).texto || 'un área del inmueble';
+  const zmenor = (d.zonas_menor || []).filter(z => z && z.texto).map(z => z.texto).join(', ') || 'las zonas de menor riesgo señaladas';
+  const ext = (d.extintores || []).find(e => e && e.tipo); const extT = ext ? `de ${ext.tipo}${ext.capacidad ? ' de ' + ext.capacidad + ' kg' : ''}` : 'más cercano';
+  const fecha = s0.fecha ? new Date(s0.fecha + 'T12:00:00').toLocaleDateString('es-MX', { dateStyle: 'long' }) + ', hora por definir' : 'Fecha y hora por definir';
+  const lugar = [nombre, vals.ubicacion_exacta || d.domicilio, vals.ciudad].filter(Boolean).join(', ');
+  const desc = {
+    incendio: `Se simula un conato de incendio en ${zona}. El fuego inicia en su etapa incipiente y genera humo; el ejercicio practica la detección, la alerta, el primer ataque con extintor solo si es seguro y la evacuación del personal y los visitantes.`,
+    sismo: `Se simula un sismo de magnitud suficiente para ser percibido con fuerza en ${nombre}. Durante el movimiento el personal se protege en ${zmenor}; al terminar, se evacúa al punto de reunión y se revisan daños antes de autorizar el regreso.`,
+    huracan: `Se simula el aviso de un huracán que se aproxima a la zona de ${nombre}, siguiendo las etapas del Sistema de Alerta Temprana para Ciclones Tropicales (SIAT-CT): preparación, protección del inmueble y repliegue o resguardo del personal.`,
+    fuga: `Se simula una fuga de gas o derrame de sustancia en ${zona}. El ejercicio practica la detección por olor o a simple vista, el corte de suministro, la eliminación de fuentes de ignición y la evacuación.`,
+    bomba: `Se simula la recepción de una amenaza de artefacto explosivo en ${nombre}. El ejercicio practica el registro de la llamada, la evacuación ordenada sin tocar objetos sospechosos y la entrega del inmueble a la autoridad.`,
+    lesionado: `Se simula una persona lesionada o con un problema de salud repentino en ${zona}. El ejercicio practica el aviso, la atención de primeros auxilios y el traslado a un hospital.`,
+    evacuacion: `Se simula una situación (${hip.toLowerCase()}) que obliga a evacuar ${nombre}. El ejercicio practica la alerta, la evacuación por rutas y salidas, el conteo en el punto de reunión y el regreso seguro.`,
+  }[tipo];
+  const T = {
+    incendio: [
+      `T+00 (Detección): un colaborador detecta humo en ${zona} y avisa de inmediato a ${B('inc')}, indicando quién es, dónde está y qué ocurre.`,
+      `T+01 (Alerta): ${coord} confirma el reporte y activa ${cT} por ${medio}.`,
+      `T+02 (Primer ataque): ${B('inc')} valora si el fuego es incipiente. Solo si es seguro lo ataca con el extintor ${extT} (técnica P.A.S.S.) y con respaldo; si no se controla en 30 a 60 segundos se retira.`,
+      `T+03 (Evacuación): se decreta ${cE}; ${B('eva')} dirige al personal y a los visitantes por ${sal} hacia ${punto}, sin correr ni regresar.`,
+      `T+05 (Aislamiento): se corta la energía del área y se cierra el acceso para evitar reingresos.`,
+      `T+06 (Llamada externa): ${B('com')} llama al 911 y reporta qué ocurre, la dirección, los accesos y cuántas personas hay.`,
+      `T+08 (Atención): ${B('pa')} instala el área de atención en ${punto} y valora a los lesionados simulados.`,
+      `T+10 (Conteo): en ${punto} se cuenta al personal y a los visitantes; ${B('bus')} busca a quien falte sin entrar a zonas con humo.`,
+      `T+15 (Arribo de bomberos): ${B('ci', 'el Coordinador General')} recibe a los cuerpos de emergencia y les informa lo ocurrido y lo realizado.`,
+      `T+20 (Regreso): ${coord} autoriza el regreso escalonado solo cuando el área sea segura.`,
+      `T+25 (Cierre): se registra el término del ejercicio y sus tiempos.`],
+    sismo: [
+      `T+00 (Alerta): se activa ${cT} por ${medio}. Todos aplican “agáchate, cúbrete y sujétate” en ${zmenor}, lejos de ventanas y objetos que puedan caer.`,
+      `T+01 (Durante el movimiento): nadie corre ni usa escaleras; los brigadistas mantienen la calma del grupo.`,
+      `T+02 (Evacuación): al terminar el movimiento se decreta ${cE}; ${B('eva')} conduce a todos por ${sal} hacia ${punto}, alejados de postes, cables y anuncios.`,
+      `T+05 (Conteo): se cuenta al personal y a los visitantes en ${punto}.`,
+      `T+06 (Búsqueda): ${B('bus')} revisa las áreas para localizar a quien falte, solo si la estructura lo permite.`,
+      `T+07 (Atención): ${B('pa')} atiende a los lesionados simulados.`,
+      `T+08 (Comunicación): ${B('com')} mantiene el enlace con el 911 y con las autoridades.`,
+      `T+10 (Revisión de daños): ${B('ci', coord)} revisa a simple vista la estructura y las instalaciones de gas, electricidad y agua.`,
+      `T+20 (Regreso): ${coord} autoriza el regreso solo si no hay daños.`,
+      `T+25 (Cierre): se registra el término del ejercicio y sus tiempos.`],
+    huracan: [
+      `Aviso (alerta azul o verde del SIAT-CT): ${coord} convoca a la UIPC, revisa el plan y confirma los datos de contacto del personal.`,
+      `Preparación (alerta amarilla): ${B('ci', 'la UIPC')} asegura objetos sueltos, protege ventanas y respalda la información.`,
+      `Comunicación: ${B('com')} informa al personal y a los visitantes las medidas y horarios, y da seguimiento a los avisos oficiales.`,
+      `Alerta naranja: se activa ${cT} por ${medio}; se suspenden actividades no esenciales y se revisa el botiquín, las lámparas y la reserva de agua.`,
+      `Alerta roja: se decreta ${cE} o el resguardo; ${B('eva')} conduce al personal a ${zmenor} o al refugio designado.`,
+      `Conteo: se verifica la lista del personal en resguardo.`,
+      `Después del paso del fenómeno: ${B('bus')} revisa daños y ${B('pa')} atiende a los lesionados; ${coord} autoriza el regreso.`],
+    fuga: [
+      `T+00 (Detección): un colaborador percibe olor a gas o ve el derrame en ${zona} y avisa sin accionar interruptores ni usar el celular en el lugar.`,
+      `T+01 (Alerta): ${coord} activa ${cT} por ${medio}.`,
+      `T+02 (Control): ${B('inc')} cierra la válvula o el suministro si es seguro, ventila el área y retira fuentes de ignición.`,
+      `T+03 (Evacuación): se decreta ${cE}; ${B('eva')} evacúa por ${sal} hacia ${punto}, en sentido contrario al viento.`,
+      `T+05 (Llamada externa): ${B('com')} llama al 911 y reporta el tipo de sustancia y la ubicación.`,
+      `T+08 (Atención): ${B('pa')} atiende a personas con mareo o irritación simulados.`,
+      `T+10 (Conteo): se cuenta al personal y a los visitantes en ${punto}.`,
+      `T+20 (Regreso): ${coord} autoriza el regreso solo cuando la autoridad o el técnico confirme que no hay fuga.`,
+      `T+25 (Cierre): se registra el término del ejercicio y sus tiempos.`],
+    bomba: [
+      `T+00 (Recepción): quien recibe la amenaza mantiene la calma, anota la hora, las palabras exactas y los datos de la llamada, y avisa a ${coord}.`,
+      `T+02 (Alerta): ${coord} activa ${cT} por ${medio}; no se usan radios cerca de objetos sospechosos.`,
+      `T+03 (Evacuación): se decreta ${cE}; ${B('eva')} evacúa por ${sal} hacia ${punto} sin tocar ni mover objetos.`,
+      `T+05 (Llamada externa): ${B('com')} llama al 911 y da los datos de la amenaza.`,
+      `T+08 (Conteo): se cuenta al personal y a los visitantes en ${punto}.`,
+      `T+10 (Entrega): ${B('ci', coord)} recibe a la autoridad y le entrega el control del inmueble.`,
+      `T+25 (Regreso y cierre): solo la autoridad autoriza el regreso; se registra el término del ejercicio.`],
+    lesionado: [
+      `T+00 (Aviso): quien encuentra a la persona lesionada avisa a ${B('pa')} indicando dónde está y qué le ocurre.`,
+      `T+01 (Alerta): ${coord} activa ${cT} por ${medio}.`,
+      `T+02 (Atención): ${B('pa')} revisa la escena, valora a la persona y da primeros auxilios con el botiquín.`,
+      `T+04 (Control del área): ${B('eva')} aparta a los curiosos y despeja el paso.`,
+      `T+05 (Llamada externa): ${B('com')} llama al 911 y reporta el estado de la persona.`,
+      `T+15 (Traslado): se entrega a la persona a la ambulancia con sus datos y lo que se le hizo.`,
+      `T+20 (Cierre): se registra el incidente y los tiempos.`],
+    evacuacion: [
+      `T+00 (Detección): se reporta la situación a ${coord} indicando quién reporta, dónde y qué ocurre.`,
+      `T+01 (Alerta): se activa ${cT} por ${medio}.`,
+      `T+02 (Evacuación): se decreta ${cE}; ${B('eva')} dirige a todos por ${sal} hacia ${punto}.`,
+      `T+05 (Conteo): se cuenta al personal y a los visitantes; ${B('bus')} busca a quien falte.`,
+      `T+06 (Atención): ${B('pa')} atiende a los lesionados simulados.`,
+      `T+07 (Comunicación): ${B('com')} llama al 911 si se requiere.`,
+      `T+20 (Regreso): ${coord} autoriza el regreso cuando el área sea segura.`,
+      `T+25 (Cierre): se registra el término del ejercicio y sus tiempos.`],
+  }[tipo];
+  const evalua = ['Tiempo entre la detección y la activación de la alerta.', 'Claridad del mensaje: quién reporta, dónde y qué ocurre.',
+    tipo === 'huracan' ? 'Cumplimiento de las acciones de cada etapa del SIAT-CT.' : 'Tiempo total de evacuación y uso correcto de rutas, salidas y punto de reunión.',
+    'Conteo completo del personal y los visitantes.', 'Actuación de cada brigada según su función y uso de los distintivos de identificación.',
+    'Oportunidad y datos completos de la llamada al 911.', 'Registro de observaciones en el formato de evaluación del simulacro.'];
+  if (tipo === 'incendio') evalua.splice(3, 0, 'Criterio de primer ataque con extintor y regla de retiro (seguridad del brigadista).');
+  const part = [`Coordinador General de la UIPC: ${coord}.`];
+  for (const [k, n] of BRIGADAS) { const ms = brig.filter(b => brigadaDe(b.cargo) === k); if (ms.length) part.push(`${nomBrig(n)}: ${ms.length} integrante${ms.length > 1 ? 's' : ''}${jefe(k) ? `, jefe ${jefe(k)}` : ''}.`); }
+  const blocks = [['h', 'Lugar y fecha del ejercicio'], ['p', `${lugar}. ${fecha}.`], ['h', 'Descripción de la hipótesis'], ['p', desc],
+    ['h', 'Participantes'], ...part.map(x => ['li2', x]), ['h', 'Desarrollo del evento'], ...T.map(x => ['li', x]),
+    ['h', 'Aspectos a evaluar'], ...evalua.map(x => ['li2', x]), ['h', 'Cierre y acciones correctivas'],
+    ['p', 'Al terminar se hace una reunión breve (10 a 15 minutos) con los jefes de brigada y los evaluadores para registrar aciertos, áreas de oportunidad y acciones correctivas con responsable y fecha. El reporte del simulacro se anexa a este programa.']];
+  return { titulo: `${hip.toUpperCase()} EN ${String(nombre).toUpperCase()}`, blocks, tipo };
+}
+
+function missingRequired(d) {
+  return REQUIRED.filter(k => d[k] === undefined || d[k] === null || String(d[k]).trim() === '').map(k => FIELD[k].l);
+}
+
+function warnings(exp) {
+  const d = exp.d || {}; const W = []; const m = d.municipio;
+  const sims = (d.simulacros_prog || []).filter(s => s && s.fecha);
+  if (sims.length < 2) W.push(['Simulacros', `Hay ${sims.length} simulacro(s) programado(s). Se requieren mínimo 2 al año con hipótesis distintas (RLGPC art. 76-B-V; Ley PC Q. Roo art. 73${m === 'BJ' ? '; Reglamento BJ art. 64' : ''}).`]);
+  else if (new Set(sims.map(s => (s.hipotesis || '').trim().toLowerCase())).size < 2) W.push(['Simulacros', 'Los simulacros programados deben tener hipótesis distintas.']);
+  if (m === 'BJ' && (num(d.hidrantes_cantidad) || 0) > 0) W.push(['Simulacros', 'Benito Juárez: con hidrantes, programe un simulacro ante el H. Cuerpo de Bomberos.']);
+  const hoy = new Date();
+  for (const e of (d.extintores || [])) {
+    if (e && e.recarga) { const meses = (hoy - new Date(e.recarga)) / (1000 * 3600 * 24 * 30.44); if (meses > 12) W.push(['Extintores', `Extintor ${e.tipo || ''} ${e.capacidad ? e.capacidad + ' kg' : ''}: recarga vencida (${e.recarga}).`]); }
+  }
+  W.push(['Vigencia', `El PIPC tiene vigencia anual (RLGPC art. 76${m === 'BJ' ? '; Reglamento BJ art. 62' : ''}). Renovación sugerida: enero-febrero de ${hoy.getFullYear() + 1}.`]);
+  const alt = num(d.altura), ocup = aforo(d), sup = num(d.superficie_construccion);
+  if (m === 'BJ') {
+    if ((alt || 0) > 12 || (ocup || 0) > 100 || (sup || 0) > 1000) W.push(['Clasificación BJ', 'Benito Juárez: el establecimiento entra en riesgo mayor (altura > 12 m, más de 100 ocupantes o más de 1,000 m²; art. 93).']);
+    if ((ocup || 0) >= 30) W.push(['Clasificación BJ', 'Benito Juárez: aforo de 30 personas o más (afluencia masiva).']);
+  }
+  if (m === 'SOL') {
+    const o = ocup || 0, s = sup || 0;
+    const co = o <= 9 ? 'bajo' : o <= 49 ? 'medio' : o <= 499 ? 'alto' : 'muy alto';
+    const cs = s <= 350 ? 'bajo' : s <= 1000 ? 'medio' : s < 10000 ? 'alto' : 'muy alto';
+    W.push(['Clasificación Solidaridad', `Tabla de la plantilla: ocupantes ${o} → ${co}; superficie ${fmt(s)} m² → ${cs}.`]);
+    W.push(['Solidaridad', 'Para mediano riesgo, recuerde la póliza de responsabilidad civil y daños a terceros, y el registro estatal vigente del prestador.']);
+  }
+  if (m === 'PM') {
+    const o = ocup || 0, s = sup || 0; const comb = Math.max(num(d.inv_liq_inflamables) || 0, num(d.inv_liq_combustibles) || 0, num(d.inv_gases) || 0);
+    const lv = (v, a, b) => v <= a ? 'bajo' : v <= b ? 'medio' : 'alto';
+    const r = [lv(o, 20, 50), lv(s, 250, 1000), lv(comb, 60, 300)];
+    const tipo = d.tipo_inmueble || '';
+    W.push(['Clasificación Puerto Morelos', `Ocupantes ${o} → ${r[0]}; superficie ${fmt(s)} m² → ${r[1]}; combustible ${fmt(comb)} kg/L → ${r[2]}.` + (r.every(x => x === 'bajo') && !/escuela/i.test(tipo) ? ' Resultaría de bajo riesgo (posible exención, salvo escuelas y similares).' : '')]);
+  }
+  if (/hotel|hosped/i.test((d.giro || '') + ' ' + (d.tipo_inmueble || ''))) W.push(['Huracán', 'Hospedaje: el plan de huracán debe incluir refugio y autosuficiencia de al menos 5 días (BJ arts. 122 y 130).']);
+  if (d.gas_lp === 'Sí') W.push(['Gas LP', 'Cuenta con gas LP: anexe el dictamen de Unidad Verificadora.']);
+  W.push(['Firmas', 'Debe firmar el responsable o representante legal y el elaborador con registro vigente como prestador de servicios.']);
+  return W;
+}
+</script>
+<script>
+/* Imágenes que se generan para el Word: organigrama de la UIPC y fórmula de carga combustible (NOM-002). */
+const Draw = (() => {
+  const lum = hex => { const n = parseInt(hex, 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  function wrap(g, text, maxW) {
+    const words = String(text).split(/\s+/); const lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur); return lines;
+  }
+  function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function box(g, x, y, w, h, fill, name, role, fs) {
+    const light = lum(fill) > 0.75;
+    rrect(g, x, y, w, h, Math.min(18, h / 5)); g.fillStyle = '#' + fill; g.fill();
+    g.lineWidth = Math.max(2, fs / 7); g.strokeStyle = light ? '#C00000' : '#1F2A44'; g.stroke();
+    g.fillStyle = light ? '#111111' : '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold ${fs}px Arial, sans-serif`; const n = wrap(g, name || '—', w - 16).slice(0, 2);
+    g.font = `${Math.round(fs * 0.78)}px Arial, sans-serif`; const r = wrap(g, role, w - 16).slice(0, 3);
+    const lh = fs * 1.15, tot = n.length * lh + r.length * lh * 0.85; let yy = y + h / 2 - tot / 2 + lh / 2;
+    g.font = `bold ${fs}px Arial, sans-serif`; for (const l of n) { g.fillText(l, x + w / 2, yy); yy += lh; }
+    g.font = `${Math.round(fs * 0.78)}px Arial, sans-serif`; for (const l of r) { g.fillText(l, x + w / 2, yy); yy += lh * 0.85; }
+  }
+  const line = (g, pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); };
+  function organigrama(o, cx, cy) {
+    const W = 2400, H = Math.round(W * cy / cx);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+    const top = [[o.coord, 'COORDINADOR GENERAL DE LA UIPC'], ...(o.suplente ? [[o.suplente, 'SUPLENTE DEL COORDINADOR GENERAL']] : []), ...(o.responsable ? [[o.responsable, 'RESPONSABLE DEL INMUEBLE']] : [])];
+    const cols = o.brigadas; const rows = Math.max(1, ...cols.map(b => 1 + b.miembros.length));
+    const gap = 26, tbh = Math.min(170, H * (cols.length ? 0.16 : 0.3));
+    const topH = top.length * (tbh + gap) + (cols.length ? 50 : 0);
+    const bh = cols.length ? Math.min(160, (H - topH - 20) / rows - gap) : 0;
+    const fs = Math.max(16, Math.min(40, Math.min(tbh, bh || tbh) * 0.26));
+    const tw = Math.min(900, W * 0.42); let y = 10;
+    g.strokeStyle = '#2F5597'; g.lineWidth = 4;
+    top.forEach(([n, r], i) => {
+      box(g, (W - tw) / 2, y, tw, tbh, i === 0 ? o.coordColor : (i === 1 ? o.coordColor : '1F3864'), n, r, fs * 1.1);
+      g.strokeStyle = '#2F5597'; g.lineWidth = 4;
+      if (i < top.length - 1 || cols.length) line(g, [[W / 2, y + tbh], [W / 2, y + tbh + gap]]);
+      y += tbh + gap;
+    });
+    if (!cols.length) return c;
+    const n = cols.length, cw = Math.min(520, (W - 20 - gap * (n - 1)) / n), x0 = (W - (cw * n + gap * (n - 1))) / 2;
+    const yb = y + 24;
+    line(g, [[W / 2, y - gap], [W / 2, y]]);
+    line(g, [[x0 + cw / 2, y], [x0 + (n - 1) * (cw + gap) + cw / 2, y]]);
+    cols.forEach((b, i) => {
+      const x = x0 + i * (cw + gap);
+      g.strokeStyle = '#2F5597'; g.lineWidth = 4; line(g, [[x + cw / 2, y], [x + cw / 2, yb]]);
+      const label = nomBrig(b.nombre).toUpperCase();
+      box(g, x, yb, cw, bh, b.color, b.jefe || 'Jefe por designar', 'JEFE DE LA ' + label, fs);
+      b.miembros.forEach((m, j) => {
+        const yy = yb + (j + 1) * (bh + gap);
+        g.strokeStyle = '#2F5597'; g.lineWidth = 3; line(g, [[x + cw / 2, yy - gap], [x + cw / 2, yy]]);
+        box(g, x + 8, yy, cw - 16, bh, b.color, m, 'BRIGADISTA', fs * 0.92);
+      });
+    });
+    return c;
+  }
+  function formula(terms, suma, cx, cy) {
+    const W = 1378, H = Math.round(W * cy / cx);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+    const n = terms.length, plus = 70, bw = (W - plus * (n - 1)) / n, rh = H / 2;
+    const fmtN = v => Number(v).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+    const bracket = (x, y, w, h) => {
+      g.strokeStyle = '#E00000'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(x + 22, y + 8); g.quadraticCurveTo(x + 4, y + 8, x + 4, y + 30); g.lineTo(x + 4, y + h - 30); g.quadraticCurveTo(x + 4, y + h - 8, x + 22, y + h - 8); g.stroke();
+      g.beginPath(); g.moveTo(x + w - 22, y + 8); g.quadraticCurveTo(x + w - 4, y + 8, x + w - 4, y + 30); g.lineTo(x + w - 4, y + h - 30); g.quadraticCurveTo(x + w - 4, y + h - 8, x + w - 22, y + h - 8); g.stroke();
+    };
+    const plusAt = (x, y) => { g.fillStyle = '#1F2A5C'; g.fillRect(x + plus / 2 - 22, y - 5, 44, 10); g.fillRect(x + plus / 2 - 5, y - 22, 10, 44); };
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#111';
+    terms.forEach((t, i) => {
+      const x = i * (bw + plus);
+      bracket(x, 0, bw, rh - 6);
+      g.fillStyle = '#111'; g.font = '34px Arial, sans-serif';
+      g.fillText(fmtN(t.v), x + bw / 2, rh * 0.28); g.fillText(fmtN(t.lim), x + bw / 2, rh * 0.72);
+      g.strokeStyle = '#E00000'; g.lineWidth = 4; line(g, [[x + 28, rh * 0.5], [x + bw - 28, rh * 0.5]]);
+      bracket(x, rh, bw, rh - 6);
+      g.fillStyle = '#111'; g.font = '50px Arial, sans-serif'; g.fillText(t.q.toFixed(2), x + bw / 2, rh * 1.5);
+      if (i < n - 1) { plusAt(x + bw, rh * 0.5); plusAt(x + bw, rh * 1.5); }
+    });
+    return c;
+  }
+  const png = c => new Promise(r => c.toBlob(async b => r(new Uint8Array(await b.arrayBuffer())), 'image/png'));
+  // devuelve {organigrama, formula} con la ruta del archivo de la plantilla que se reemplaza
+  async function media(d, manifest) {
+    const M = (manifest && manifest.meta && manifest.meta.media) || {}; const out = {};
+    if (M.organigrama) out.organigrama = { path: M.organigrama.path, bytes: await png(organigrama(orgData(d), M.organigrama.cx, M.organigrama.cy)) };
+    const n2 = nom002(d);
+    if (M.formula && n2.rows.some(r => r.v !== null)) out.formula = { path: M.formula.path, bytes: await png(formula(n2.terms, n2.suma, M.formula.cx, M.formula.cy)) };
+    return out;
+  }
+  return { media, organigrama, formula };
+})();
+</script>
+<script>
+/* Motor de llenado de PIPC (.docx) en el navegador. Requiere JSZip.
+   Sustituye solo las {{etiquetas}} que dejó la preparación de plantillas; no toca otro texto. */
+const PIPCEngine = (() => {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const NS = {
+    w: W,
+    r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+    wp: 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
+    a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
+    pic: 'http://schemas.openxmlformats.org/drawingml/2006/picture',
+  };
+  const RELNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const IMGREL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image';
+  const TAG = /^\{\{(.+)\}\}$/;
+  const EMU_CM = 360000;
+  // orden de hijos de rPr / tcPr según el esquema (para insertar en el lugar válido)
+  const RPR_AFTER_HL = ['u', 'effect', 'bdr', 'shd', 'fitText', 'vertAlign', 'rtl', 'cs', 'em', 'lang', 'eastAsianLayout', 'specVanish', 'oMath'];
+  const TCPR_AFTER_SHD = ['noWrap', 'tcMar', 'textDirection', 'tcFitText', 'vAlign', 'hideMark', 'headers', 'cellIns', 'cellDel', 'cellMerge', 'tcPrChange'];
+
+  const el = (doc, name, attrs = {}) => {
+    const e = doc.createElementNS(W, 'w:' + name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttributeNS(W, 'w:' + k, v);
+    return e;
+  };
+  const kids = (e, name) => Array.from(e.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === W && n.localName === name);
+  const up = (e, name) => { while (e && !(e.namespaceURI === W && e.localName === name)) e = e.parentNode; return e; };
+  const insertOrdered = (parent, node, laterNames) => {
+    const before = Array.from(parent.childNodes).find(n => n.nodeType === 1 && laterNames.includes(n.localName));
+    before ? parent.insertBefore(node, before) : parent.appendChild(node);
+  };
+  function rPrOf(run) {
+    let rpr = kids(run, 'rPr')[0];
+    if (!rpr) { rpr = el(run.ownerDocument, 'rPr'); run.insertBefore(rpr, run.firstChild); }
+    return rpr;
+  }
+  function highlight(run) {
+    const rpr = rPrOf(run);
+    kids(rpr, 'highlight').forEach(h => rpr.removeChild(h));
+    insertOrdered(rpr, el(run.ownerDocument, 'highlight', { val: 'yellow' }), RPR_AFTER_HL);
+  }
+  function setText(t, value) {
+    // valores con saltos de línea -> w:br dentro del mismo run
+    const run = t.parentNode, doc = t.ownerDocument;
+    const lines = String(value).split(/\r?\n/);
+    t.textContent = lines[0];
+    t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+    let ref = t;
+    for (const line of lines.slice(1)) {
+      const br = el(doc, 'br'); const t2 = el(doc, 't');
+      t2.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+      t2.textContent = line;
+      run.insertBefore(br, ref.nextSibling); run.insertBefore(t2, br.nextSibling); ref = t2;
+    }
+  }
+  function shadeCell(tc, fill) {
+    let tcPr = kids(tc, 'tcPr')[0];
+    if (!tcPr) { tcPr = el(tc.ownerDocument, 'tcPr'); tc.insertBefore(tcPr, tc.firstChild); }
+    kids(tcPr, 'shd').forEach(s => tcPr.removeChild(s));
+    insertOrdered(tcPr, el(tc.ownerDocument, 'shd', { val: 'clear', color: 'auto', fill }), TCPR_AFTER_SHD);
+  }
+  const tagTs = doc => Array.from(doc.getElementsByTagNameNS(W, 't')).filter(t => TAG.test(t.textContent));
+
+  class Ctx {
+    constructor(zip) { this.zip = zip; this.n = 0; this.ct = null; }
+    async init() {
+      this.ct = new DOMParser().parseFromString(await this.zip.file('[Content_Types].xml').async('string'), 'application/xml');
+      this.rels = {};
+    }
+    async relsFor(part) {
+      const p = part.replace(/([^/]+)$/, '_rels/$1.rels');
+      if (!this.rels[p]) {
+        const f = this.zip.file(p);
+        const xml = f ? await f.async('string') : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${RELNS}"></Relationships>`;
+        this.rels[p] = new DOMParser().parseFromString(xml, 'application/xml');
+      }
+      return this.rels[p];
+    }
+    ensureDefault(ext, type) {
+      const root = this.ct.documentElement;
+      const has = Array.from(root.getElementsByTagName('Default')).some(d => (d.getAttribute('Extension') || '').toLowerCase() === ext);
+      if (!has) { const d = this.ct.createElementNS(root.namespaceURI, 'Default'); d.setAttribute('Extension', ext); d.setAttribute('ContentType', type); root.insertBefore(d, root.firstChild); }
+    }
+    async addImage(part, img) {
+      // img: {bytes: Uint8Array, ext: 'jpeg'|'png', w, h}
+      this.n++;
+      const name = `pipc_img${this.n}.${img.ext}`;
+      this.zip.file('word/media/' + name, img.bytes);
+      this.ensureDefault(img.ext, img.ext === 'png' ? 'image/png' : 'image/jpeg');
+      const rels = await this.relsFor(part);
+      const id = 'rIdPipc' + this.n;
+      const r = rels.createElementNS(RELNS, 'Relationship');
+      r.setAttribute('Id', id); r.setAttribute('Type', IMGREL); r.setAttribute('Target', 'media/' + name);
+      rels.documentElement.appendChild(r);
+      return id;
+    }
+    async save() {
+      const ser = new XMLSerializer();
+      this.zip.file('[Content_Types].xml', ser.serializeToString(this.ct));
+      for (const [p, d] of Object.entries(this.rels)) this.zip.file(p, ser.serializeToString(d));
+    }
+  }
+
+  function drawingRun(doc, rid, cx, cy, id, name) {
+    const xml = `<w:r xmlns:w="${NS.w}" xmlns:r="${NS.r}" xmlns:wp="${NS.wp}" xmlns:a="${NS.a}" xmlns:pic="${NS.pic}"><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${name}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    return doc.importNode(new DOMParser().parseFromString(xml, 'application/xml').documentElement, true);
+  }
+  function fit(img, maxW, maxH) {
+    let w = maxW, h = maxW * img.h / img.w;
+    if (h > maxH) { h = maxH; w = maxH * img.w / img.h; }
+    return [Math.round(w * EMU_CM), Math.round(h * EMU_CM)];
+  }
+  function para(doc, { center = false, text = '', italic = false, size = 0, hl = false } = {}) {
+    const p = el(doc, 'p'); const ppr = el(doc, 'pPr');
+    ppr.appendChild(el(doc, 'spacing', { before: '60', after: '60' }));
+    if (center) ppr.appendChild(el(doc, 'jc', { val: 'center' }));
+    p.appendChild(ppr);
+    if (text) {
+      const r = el(doc, 'r'); const rpr = el(doc, 'rPr');
+      rpr.appendChild(el(doc, 'rFonts', { ascii: 'Tahoma', hAnsi: 'Tahoma', cs: 'Tahoma' }));
+      if (italic) rpr.appendChild(el(doc, 'i'));
+      if (size) rpr.appendChild(el(doc, 'sz', { val: String(size) }));
+      if (hl) rpr.appendChild(el(doc, 'highlight', { val: 'yellow' }));
+      r.appendChild(rpr); const t = el(doc, 't'); t.textContent = text;
+      t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+      r.appendChild(t); p.appendChild(r);
+    }
+    return p;
+  }
+  // tabla de fotos sin bordes, 2 por renglón, con pie de foto
+  async function photoTable(ctx, doc, part, photos) {
+    const tbl = el(doc, 'tbl'); const pr = el(doc, 'tblPr');
+    pr.appendChild(el(doc, 'tblW', { w: '5000', type: 'pct' }));
+    pr.appendChild(el(doc, 'jc', { val: 'center' }));
+    const b = el(doc, 'tblBorders');
+    for (const s of ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']) b.appendChild(el(doc, s, { val: 'nil' }));
+    pr.appendChild(b); pr.appendChild(el(doc, 'tblLayout', { type: 'fixed' }));
+    tbl.appendChild(pr);
+    const grid = el(doc, 'tblGrid'); grid.appendChild(el(doc, 'gridCol', { w: '4800' })); grid.appendChild(el(doc, 'gridCol', { w: '4800' }));
+    tbl.appendChild(grid);
+    for (let i = 0; i < photos.length; i += 2) {
+      const tr = el(doc, 'tr'); const trPr = el(doc, 'trPr'); trPr.appendChild(el(doc, 'cantSplit')); tr.appendChild(trPr);
+      for (const ph of [photos[i], photos[i + 1]]) {
+        const tc = el(doc, 'tc'); const tcPr = el(doc, 'tcPr'); tcPr.appendChild(el(doc, 'tcW', { w: '4800', type: 'dxa' })); tc.appendChild(tcPr);
+        if (ph) {
+          const rid = await ctx.addImage(part, ph);
+          const [cx, cy] = fit(ph, photos.length === 1 ? 15 : 8, photos.length === 1 ? 11 : 7);
+          const p = para(doc, { center: true });
+          p.appendChild(drawingRun(doc, rid, cx, cy, 90000 + ctx.n, 'Foto ' + ctx.n));
+          tc.appendChild(p);
+          tc.appendChild(para(doc, { center: true, text: ph.caption || '', italic: true, size: 16 }));
+        } else tc.appendChild(para(doc));
+        tr.appendChild(tc);
+      }
+      if (photos.length === 1) { // una sola foto: celda única a todo el ancho
+        const tcs = kids(tr, 'tc'); tr.removeChild(tcs[1]);
+        const tcPr = kids(tcs[0], 'tcPr')[0]; tcPr.appendChild(el(doc, 'gridSpan', { val: '2' }));
+      }
+      tbl.appendChild(tr);
+    }
+    return tbl;
+  }
+
+  // ------------------------------------------------------------------ llenado
+  async function fillPart(ctx, part, data, report) {
+    const f = ctx.zip.file(part); if (!f) return;
+    const doc = new DOMParser().parseFromString(await f.async('string'), 'application/xml');
+    // 1) renglones / párrafos repetibles {{@lista.campo}}
+    const groups = new Map();
+    for (const t of tagTs(doc)) {
+      const m = t.textContent.match(/^\{\{@(\w+)\.(\w+)\}\}$/); if (!m) continue;
+      const box = up(t, 'tr') || up(t, 'p');
+      if (!groups.has(box)) groups.set(box, m[1]);
+    }
+    for (const [box, list] of groups) {
+      const items = (data.lists[list] || []).filter(Boolean);
+      const use = items.length ? items : [null];
+      for (const it of use) {
+        const c = box.cloneNode(true);
+        for (const t of tagTs(c)) {
+          const m = t.textContent.match(/^\{\{@(\w+)\.(\w+)\}\}$/); if (!m) continue;
+          const v = it ? it[m[2]] : undefined;
+          if (m[2] === 'muestra') { setText(t, ''); if (v) shadeCell(up(t, 'tc'), v); continue; }   // celda pintada con el color
+          if (it && it._hl && v) { setText(t, v); highlight(t.parentNode); report.pending.push('@' + list + '.' + m[2]); continue; }
+          if (v === undefined || v === null || String(v).trim() === '') {
+            setText(t, `[POR COMPLETAR: ${data.labels['@' + list + '.' + m[2]] || list + ' / ' + m[2]}]`); highlight(t.parentNode);
+            report.pending.push('@' + list + '.' + m[2]);
+          } else { setText(t, v); report.filled.add('@' + list + '.' + m[2]); }
+        }
+        box.parentNode.insertBefore(c, box);
+      }
+      box.parentNode.removeChild(box);
+    }
+    // 2) bloques de párrafos generados {{blk:nombre.tipo}}: cada tipo es un párrafo modelo (subtítulo, texto, lista)
+    const protos = {};
+    for (const t of tagTs(doc)) {
+      const m = t.textContent.match(/^\{\{blk:(\w+)\.(\w+)\}\}$/); if (!m) continue;
+      (protos[m[1]] = protos[m[1]] || {})[m[2]] = up(t, 'p');
+    }
+    for (const [name, P] of Object.entries(protos)) {
+      const items = (data.blocks || {})[name] || []; const anchor = Object.values(P)[0];
+      for (const [kind, text] of items) {
+        const proto = P[kind] || P.p || anchor; const c = proto.cloneNode(true);
+        const t = tagTs(c)[0]; setText(t, text); anchor.parentNode.insertBefore(c, anchor);
+      }
+      if (items.length) { report.filled.add('blk:' + name); for (const p of Object.values(P)) p.parentNode.removeChild(p); }
+      else { for (const p of Object.values(P).slice(1)) p.parentNode.removeChild(p); const t = tagTs(anchor)[0]; setText(t, `[POR COMPLETAR: ${name}]`); highlight(t.parentNode); report.pending.push('blk:' + name); }
+    }
+    // 3) demás etiquetas
+    for (const t of tagTs(doc)) {
+      const key = t.textContent.match(TAG)[1];
+      const run = t.parentNode;
+      if (key.startsWith('img:')) {
+        const name = key.slice(4); const photos = data.images[name] || [];
+        const p = up(t, 'p');
+        if (photos.length) {
+          const tbl = await photoTable(ctx, doc, part, photos);
+          p.parentNode.insertBefore(tbl, p); p.parentNode.removeChild(p); report.filled.add(key);
+        } else if (data.optionalImages.includes(name)) { p.parentNode.removeChild(p); }
+        else { setText(t, `[POR COMPLETAR: ${data.labels[key] || 'fotografías'}]`); highlight(run); report.pending.push(key); }
+        continue;
+      }
+      if (key === 'logo') {
+        if (data.logo) {
+          const rid = await ctx.addImage(part, data.logo);
+          const [cx, cy] = fit(data.logo, 4, 1.8);
+          run.parentNode.insertBefore(drawingRun(doc, rid, cx, cy, 90000 + ctx.n, 'Logo'), run);
+          run.parentNode.removeChild(run);
+        } else setText(t, 'LOGO DE LA EMPRESA');
+        continue;
+      }
+      if (key.startsWith('calmes:')) { setText(t, data.months[+key.slice(7)] || ''); continue; }
+      if (key.startsWith('cal:')) {
+        const [act, m] = key.slice(4).split('.');
+        setText(t, '');
+        if ((data.calendar[act] || []).includes(+m)) shadeCell(up(t, 'tc'), data.calColor || '2E75B6');
+        continue;
+      }
+      if (key.startsWith('g:')) {
+        const [path, def] = key.slice(2).split('|');
+        const parts = path.split('.'); const op = parts.pop(); const gk = parts.join('.');
+        const v = data.grids[gk];
+        if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) {
+          if (def) { setText(t, def); highlight(run); report.gridPending.add(parts[0] + '.' + parts[1]); } else setText(t, '');
+        } else { setText(t, (Array.isArray(v) ? v.includes(op) : v === op) ? 'X' : ''); report.gridFilled.add(parts[0] + '.' + parts[1]); }
+        continue;
+      }
+      if (key.startsWith('gt:')) { setText(t, data.grids[key.slice(3)] ?? ''); continue; }
+      if (key.startsWith('dir:')) {   // renglón de directorio: si el puesto no tiene nombre se quita el renglón
+        const v = data.vals[key.slice(4)]; const tr = up(t, 'tr');
+        if (v === undefined || v === null || String(v).trim() === '') { if (tr) tr.parentNode.removeChild(tr); }
+        else { setText(t, v); report.filled.add(key); }
+        continue;
+      }
+      const v = data.vals[key];
+      if (v === undefined || v === null || String(v).trim() === '') {
+        setText(t, `[POR COMPLETAR: ${data.labels[key] || key}]`); highlight(run); report.pending.push(key);
+      } else { setText(t, v); report.filled.add(key); }
+    }
+    ctx.zip.file(part, new XMLSerializer().serializeToString(doc));
+  }
+
+  async function generate(templateBuf, data) {
+    const zip = await JSZip.loadAsync(templateBuf);
+    const ctx = new Ctx(zip); await ctx.init();
+    const report = { filled: new Set(), pending: [], gridFilled: new Set(), gridPending: new Set() };
+    const parts = Object.keys(zip.files).filter(n => /^word\/(document|header\d+|footer\d+)\.xml$/.test(n));
+    for (const p of parts) await fillPart(ctx, p, data, report);
+    // imágenes generadas que sustituyen a las de la plantilla (organigrama, fórmula)
+    for (const m of Object.values(data.media || {})) if (m && m.path && m.bytes) zip.file(m.path, m.bytes);
+    await ctx.save();
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    return { blob, report };
+  }
+  return { generate };
+})();
+</script>
+<script>
+/* Generador de PIPC · APLICACIÓN OPERATIVA CARE */
+const S = {
+  exps: {}, cur: null, step: 0, all: false, filtro: '', perfil: null, perfiles: {}, uid: 'local',
+  db: null, user: null, assets: null, downloads: null, role: 'asesor', man: null,
+  autoridades: JSON.parse(JSON.stringify(AUTORIDADES_DEFAULT)), obs: [], cloud: 'local', tpl: {}, lastReport: null,
+};
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'style') e.setAttribute('style', v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const uid8 = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const nowISO = () => new Date().toISOString();
+const fdate = iso => iso ? new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function toast(msg, kind) {
+  const t = h('div', { class: 'toast ' + (kind || '') , role: 'status' }, msg);
+  $('#toasts').append(t); setTimeout(() => t.remove(), 4200);
+}
+
+/* ---------------------------------------------------------------- almacenamiento local (IndexedDB) */
+const IDB = (() => {
+  let dbp = null; const mem = { kv: new Map(), photos: new Map() };
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise(res => {
+      try {
+        const r = indexedDB.open('pipc-care', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('photos'); };
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+  async function op(store, mode, fn) {
+    const db = await open();
+    if (!db) { const r = fn(null, mem[store]); return r ? r.result : undefined; }
+    return new Promise(res => {
+      try {
+        const tx = db.transaction(store, mode); const st = tx.objectStore(store); const r = fn(st);
+        tx.oncomplete = () => res(r && r.result); tx.onerror = () => res(undefined);
+      } catch (e) { res(undefined); }
+    });
+  }
+  return {
+    get: (s, k) => op(s, 'readonly', (st, m) => st ? st.get(k) : { result: m.get(k) }),
+    put: (s, k, v) => op(s, 'readwrite', (st, m) => st ? st.put(v, k) : (m.set(k, v), null)),
+    del: (s, k) => op(s, 'readwrite', (st, m) => st ? st.delete(k) : (m.delete(k), null)),
+    all: s => op(s, 'readonly', (st, m) => st ? st.getAll() : { result: [...m.values()] }),
+  };
+})();
+
+/* ---------------------------------------------------------------- nube */
+async function initCloud() {
+  if (!window.claude || !window.claude.use) { setCloud('local'); return; }
+  const [db, user, assets, downloads] = await Promise.all(['db', 'user', 'assets', 'downloads'].map(n => window.claude.use(n).catch(() => null)));
+  Object.assign(S, { db, user, assets, downloads });
+  if (user) {
+    try {
+      const me = await user.me(); S.uid = me.id || 'local'; S.meName = me.name || ''; S.meAvatar = me.avatarUrl || '';
+      if (await user.canEdit()) S.role = 'admin';
+      else if ((await user.can('data.write')) === false) S.role = 'revisor';
+    } catch (e) { }
+  }
+  renderTop();
+  if (!db) { setCloud('local'); return; }
+  setCloud('sync');
+  const fail = setTimeout(() => setCloud('local'), 10000);
+  db.collection('expedientes').onSnapshot(snap => {
+    clearTimeout(fail); setCloud(navigator.onLine ? 'ok' : 'offline');
+    let changed = false;
+    for (const doc of snap.docs) {
+      const r = doc.data(); if (!r || !r.id) continue;
+      const l = S.exps[r.id];
+      if (!l || (r.upd || '') > (l.upd || '')) { S.exps[r.id] = r; IDB.put('kv', 'exp:' + r.id, r); changed = true; }
+      else if (l && (l.upd || '') > (r.upd || '')) pushExp(l);
+    }
+    for (const l of Object.values(S.exps)) if (!snap.docs.some(d => d.id === l.id) && l.dirty) pushExp(l);
+    if (changed) rerender(true);
+  }, () => { clearTimeout(fail); setCloud('local'); });
+  db.collection('perfiles').onSnapshot(snap => { for (const d of snap.docs) S.perfiles[d.id] = d.data(); const c = S.perfiles[S.uid]; if (c && (!S.perfil || (c.upd || '') > (S.perfil.upd || ''))) { S.perfil = Object.assign({}, c); IDB.put('kv', 'perfil', S.perfil); } renderTop(); rerender(true); }, () => { });
+  db.doc('config/municipios').onSnapshot(s => { if (s.exists) Object.assign(S.autoridades, s.data()); }, () => { });
+  db.collection('config/obs/items').onSnapshot(snap => { S.obs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.orden || 0) - (b.orden || 0)); if (location.hash === '#admin') rerender(true); }, () => { });
+}
+function setCloud(st) {
+  S.cloud = st;
+  const m = { local: ['Guardado en el dispositivo', 'warn'], sync: ['Conectando con la nube…', ''], ok: ['Sincronizado', 'ok'], offline: ['Sin señal: guardado en el dispositivo', 'warn'], saving: ['Guardando…', ''] }[st];
+  const el = $('#sync'); if (el) { el.textContent = m[0]; el.className = 'sync ' + m[1]; }
+}
+window.addEventListener('online', () => { if (S.db) { setCloud('ok'); Object.values(S.exps).filter(e => e.dirty).forEach(pushExp); } });
+window.addEventListener('offline', () => setCloud('offline'));
+const pushTimers = {};
+function pushExp(exp) {
+  if (!S.db || S.role === 'revisor') return;
+  clearTimeout(pushTimers[exp.id]);
+  pushTimers[exp.id] = setTimeout(async () => {
+    try {
+      const c = JSON.parse(JSON.stringify(exp)); delete c.dirty;
+      await S.db.doc('expedientes/' + exp.id).set(c);
+      exp.dirty = false; IDB.put('kv', 'exp:' + exp.id, exp); setCloud('ok');
+    } catch (e) { setCloud(navigator.onLine ? 'local' : 'offline'); }
+  }, 1200);
+}
+async function saveExp(exp) {
+  exp.upd = nowISO(); exp.updBy = S.uid; exp.dirty = true;
+  S.exps[exp.id] = exp; await IDB.put('kv', 'exp:' + exp.id, exp);
+  setCloud(S.db && navigator.onLine ? 'saving' : (S.db ? 'offline' : 'local'));
+  if (!S.db) setCloud('local');
+  pushExp(exp);
+}
+
+/* ---------------------------------------------------------------- fotos */
+async function compress(file, max = 1600, q = 0.8) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), hh = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = hh;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, hh); g.drawImage(img, 0, 0, w, hh);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    return { blob, w, h: hh };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function squareCrop(file, size = 512) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    let q = 0.85, blob;
+    do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= 0.15; } while (blob.size > 2e6 && q > 0.2);
+    return { blob, w: size, h: size };
+  } finally { URL.revokeObjectURL(url); }
+}
+const thumbCache = new Map();
+async function photoURL(ph) {
+  if (!ph) return '';
+  if (thumbCache.has(ph.pid)) return thumbCache.get(ph.pid);
+  const loc = await IDB.get('photos', ph.pid);
+  const u = loc && loc.blob ? URL.createObjectURL(loc.blob) : (ph.url || '');
+  thumbCache.set(ph.pid, u); return u;
+}
+async function photoBlob(ph) {
+  const loc = await IDB.get('photos', ph.pid);
+  if (loc && loc.blob) return loc.blob;
+  if (ph.url) { const r = await fetch(ph.url); if (r.ok) { const b = await r.blob(); IDB.put('photos', ph.pid, { blob: b, w: ph.w, h: ph.h }); return b; } }
+  return null;
+}
+async function storePhoto(blob, w, hh) {
+  const pid = uid8(); const ph = { pid, w, h: hh };
+  await IDB.put('photos', pid, { blob, w, h: hh });
+  if (S.assets) {
+    try { const a = await S.assets.upload(blob); ph.assetId = a.id; ph.url = a.url; } catch (e) { }
+  }
+  return ph;
+}
+async function uploadPending() {
+  if (!S.assets) return;
+  for (const exp of Object.values(S.exps)) {
+    let ch = false;
+    for (const [k, v] of Object.entries(exp.d || {})) {
+      const arr = Array.isArray(v) ? v : (v && v.pid ? [v] : []);
+      for (const ph of arr) if (ph && ph.pid && !ph.url) {
+        const loc = await IDB.get('photos', ph.pid);
+        if (loc && loc.blob) { try { const a = await S.assets.upload(loc.blob); ph.assetId = a.id; ph.url = a.url; ch = true; } catch (e) { return; } }
+      }
+    }
+    if (ch) saveExp(exp);
+  }
+}
+
+/* ---------------------------------------------------------------- perfil */
+async function loadPerfil() {
+  const p = await IDB.get('kv', 'perfil');
+  S.perfil = p || null;
+}
+function perfilDe(id) {
+  if (id === S.uid && S.perfil) return S.perfil;
+  return S.perfiles[id] || null;
+}
+function avatar(p, size = 36) {
+  const name = (p && p.nombre) || 'Sin perfil';
+  const url = p && (p.fotoUrl || p.fotoLocal);
+  if (url) return h('img', { class: 'avatar', src: url, alt: name, width: size, height: size, style: `width:${size}px;height:${size}px` });
+  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+  return h('span', { class: 'avatar ini', style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px`, 'aria-hidden': 'true' }, ini);
+}
+async function perfilFotoLocal() {
+  if (S.perfil && S.perfil.fotoPid && !S.perfil.fotoUrl) {
+    const loc = await IDB.get('photos', S.perfil.fotoPid);
+    if (loc && loc.blob) S.perfil.fotoLocal = URL.createObjectURL(loc.blob);
+  }
+}
+
+/* ---------------------------------------------------------------- expedientes */
+function nuevoExp() {
+  const id = uid8();
+  const p = S.perfil || {};
+  const exp = { id, folio: '', d: { fecha: new Date().toISOString().slice(0, 10), elaborador_nombre: p.nombre || '', elaborador_cargo: p.cargo || '', elaborador_registro: p.reg_municipal || p.reg_estatal || '' }, crea: nowISO(), creaBy: S.uid, upd: nowISO(), updBy: S.uid, versiones: [] };
+  if (navigator.geolocation) {
+    try { navigator.geolocation.getCurrentPosition(p => { exp.gps = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; saveExp(exp); }, () => { }, { timeout: 8000 }); } catch (e) { }
+  }
+  S.exps[id] = exp; S.cur = id; S.step = 0; saveExp(exp); go('exp');
+}
+function siguienteFolio(m) {
+  const y = new Date().getFullYear(); const pre = `PIPC-${m}-${y}-`;
+  const n = Object.values(S.exps).map(e => e.folio || '').filter(f => f.startsWith(pre)).map(f => +f.slice(pre.length) || 0);
+  return pre + String((n.length ? Math.max(...n) : 0) + 1).padStart(4, '0');
+}
+function progreso(exp) {
+  const d = exp.d || {}; let tot = 0, ok = 0;
+  for (const s of STEPS) { if (s.opt) continue; for (const f of s.f) { if (['info', 'nom002'].includes(f.type)) continue; tot++; if (lleno(d[f.k])) ok++; } }
+  return Math.round(100 * ok / tot);
+}
+function lleno(v) {
+  if (v === undefined || v === null || v === '') return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === 'object') return Object.values(v).some(lleno);
+  return true;
+}
+
+/* ---------------------------------------------------------------- vistas */
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else rerender(); }
+window.addEventListener('hashchange', () => rerender());
+function rerender(soft) {
+  if (soft && document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  const v = (location.hash || '#inicio').slice(1);
+  const main = $('#main'); main.replaceChildren();
+  if (v === 'exp' && S.cur && S.exps[S.cur]) vistaExp(main);
+  else if (v === 'perfil') vistaPerfil(main);
+  else if (v === 'admin') vistaAdmin(main);
+  else vistaInicio(main);
+  renderTop();
+}
+function renderTop() {
+  const box = $('#who'); if (!box) return;
+  const p = S.perfil || { nombre: S.meName || 'Configure su perfil' };
+  box.replaceChildren(avatar(S.perfil, 34), h('span', { class: 'who-name' }, p.nombre || 'Configure su perfil'));
+  $('#nav-admin').hidden = S.role !== 'admin';
+}
+function badge(m, big) {
+  if (!m) return h('span', { class: 'badge none' }, '—');
+  return h('span', { class: 'badge' + (big ? ' big' : ''), style: `--m:${MUNICIPIOS[m].color};--ms:${MUNICIPIOS[m].soft}` }, m);
+}
+
+function vistaInicio(main) {
+  const list = Object.values(S.exps).filter(e => !e.borrado).filter(e => !S.filtro || (e.d && e.d.municipio) === S.filtro).sort((a, b) => (b.upd || '').localeCompare(a.upd || ''));
+  if (!S.perfil || !S.perfil.nombre) {
+    main.append(h('div', { class: 'notice' }, h('strong', {}, 'Configure su perfil. '), 'Su foto y nombre visible aparecen en cada expediente, en el PDF y en las firmas del PIPC. ', h('button', { class: 'link', onclick: () => go('perfil') }, 'Ir a mi perfil')));
+  }
+  main.append(h('div', { class: 'row-head' },
+    h('h1', {}, 'Expedientes PIPC'),
+    S.role !== 'revisor' ? h('button', { class: 'btn primary', onclick: nuevoExp }, '+ Nuevo expediente') : h('span', { class: 'muted' }, 'Acceso de revisión (solo lectura)')));
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrar por municipio' },
+    h('button', { class: 'chip' + (!S.filtro ? ' on' : ''), onclick: () => { S.filtro = ''; rerender(); } }, 'Todos'),
+    ...Object.entries(MUNICIPIOS).map(([k, m]) => h('button', { class: 'chip' + (S.filtro === k ? ' on' : ''), style: `--m:${m.color};--ms:${m.soft}`, onclick: () => { S.filtro = k; rerender(); } }, h('b', {}, k), ' ', m.corto)));
+  main.append(chips);
+  if (!list.length) {
+    main.append(h('div', { class: 'empty' }, h('h2', {}, 'Aún no hay expedientes'),
+      h('p', {}, 'Cada expediente es el levantamiento de un inmueble. Al capturarlo puede descargar el PDF de revisión y generar el PIPC en Word con la plantilla de su municipio.'),
+      S.role !== 'revisor' ? h('button', { class: 'btn primary', onclick: nuevoExp }, 'Crear el primer expediente') : null));
+    return;
+  }
+  const ul = h('ul', { class: 'cards' });
+  for (const e of list) {
+    const m = e.d && e.d.municipio; const pr = progreso(e); const pu = perfilDe(e.updBy);
+    ul.append(h('li', {}, h('button', { class: 'card', style: m ? `--m:${MUNICIPIOS[m].color};--ms:${MUNICIPIOS[m].soft}` : '', onclick: () => { S.cur = e.id; S.step = 0; go('exp'); } },
+      h('div', { class: 'card-top' }, badge(m), h('span', { class: 'folio' }, e.folio || 'Sin folio')),
+      h('div', { class: 'card-name' }, (e.d && e.d.nombre_comercial) || 'Sin nombre comercial'),
+      h('div', { class: 'card-sub' }, (e.d && e.d.proyecto) || (m ? MUNICIPIOS[m].nombre : 'Municipio sin elegir')),
+      h('div', { class: 'meter', 'aria-label': `Avance ${pr}%` }, h('span', { style: `width:${pr}%` })),
+      h('div', { class: 'card-foot' }, avatar(pu, 22), h('span', {}, (pu && pu.nombre) || 'Sin perfil'), h('span', { class: 'muted' }, ' · ' + fdate(e.upd)), e.dirty && S.db ? h('span', { class: 'pend' }, 'por sincronizar') : null))));
+  }
+  main.append(ul);
+}
+
+/* ---------- expediente */
+function vistaExp(main) {
+  const exp = S.exps[S.cur]; const d = exp.d; const m = d.municipio; const ro = S.role === 'revisor';
+  const head = h('section', { class: 'exp-head', style: m ? `--m:${MUNICIPIOS[m].color};--ms:${MUNICIPIOS[m].soft}` : '' },
+    h('div', { class: 'exp-head-in' },
+      h('button', { class: 'link back', onclick: () => go('inicio') }, '← Expedientes'),
+      h('div', { class: 'exp-title' }, badge(m, true), h('div', {}, h('div', { class: 'folio' }, exp.folio || 'Folio: se asigna al elegir municipio'), h('h1', {}, d.nombre_comercial || 'Nuevo expediente'), h('div', { class: 'muted' }, m ? 'Plantilla: PIPC ' + MUNICIPIOS[m].nombre + ' v3' : 'Elija el municipio para empezar'))),
+      h('div', { class: 'byline' }, ...[['Creado por', exp.creaBy, exp.crea], ['Actualizado por', exp.updBy, exp.upd]].map(([t, id, f]) => { const p = perfilDe(id); return h('span', { class: 'by' }, avatar(p, 24), h('span', {}, h('small', {}, t), ' ', (p && p.nombre) || 'Sin perfil', h('small', {}, ' · ' + fdate(f)))); })),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn', onclick: () => descargarPDF(exp) }, 'Descargar PDF para revisión'),
+        h('button', { class: 'btn primary', onclick: () => generarWord(exp), disabled: !m }, 'Generar PIPC en Word'))));
+  main.append(head);
+  const nav = h('nav', { class: 'steps', 'aria-label': 'Pasos del formato' },
+    ...STEPS.map((s, i) => h('button', { class: 'step' + (i === S.step && !S.all ? ' on' : '') + (s.f.some(f => lleno(d[f.k])) ? ' done' : ''), onclick: () => { S.all = false; S.step = i; rerender(); window.scrollTo(0, 0); }, disabled: !m && i > 0 }, h('b', {}, i + 1), ' ', s.t)),
+    h('button', { class: 'step' + (S.all ? ' on' : ''), onclick: () => { S.all = !S.all; rerender(); }, disabled: !m }, S.all ? 'Ver por pasos' : 'Ver todo'));
+  main.append(nav);
+  const pr = progreso(exp);
+  main.append(h('div', { class: 'meter big', 'aria-label': `Avance ${pr}%` }, h('span', { style: `width:${pr}%` })), h('div', { class: 'muted small' }, `Avance del FORMATO: ${pr}%`));
+  const form = h('form', { class: 'form', onsubmit: e => e.preventDefault() });
+  const steps = S.all ? STEPS : [STEPS[S.step]];
+  for (const s of steps) {
+    const fs = h('fieldset', { class: 'stepbox', disabled: ro }, h('legend', {}, `Paso ${STEPS.indexOf(s) + 1}. ${s.t}`));
+    for (const f of s.f) { if (f.show && !f.show(d)) continue; fs.append(renderField(exp, f)); }
+    form.append(fs);
+  }
+  main.append(form);
+  if (!S.all) main.append(h('div', { class: 'pager' },
+    h('button', { class: 'btn', disabled: S.step === 0, onclick: () => { S.step--; rerender(); window.scrollTo(0, 0); } }, '← Anterior'),
+    h('button', { class: 'btn primary', disabled: S.step === STEPS.length - 1 || !m, onclick: () => { S.step++; rerender(); window.scrollTo(0, 0); } }, 'Siguiente →')));
+  // avisos normativos
+  if (m) {
+    const ws = warnings(exp);
+    main.append(h('section', { class: 'panel' }, h('h2', {}, 'Avisos normativos'), h('p', { class: 'muted small' }, 'Son avisos, no bloquean la generación.'),
+      h('ul', { class: 'warns' }, ...ws.map(([t, x]) => h('li', {}, h('b', {}, t + ': '), x)))));
+  }
+  if (S.lastReport && S.lastReport.exp === exp.id) main.append(reportePanel(S.lastReport));
+  if ((exp.versiones || []).length) main.append(h('section', { class: 'panel' }, h('h2', {}, 'Versiones generadas'),
+    h('ul', { class: 'vers' }, ...exp.versiones.slice().reverse().map(v => { const p = perfilDe(v.uid); return h('li', {}, avatar(p, 22), h('span', {}, `${v.archivo} · plantilla ${v.plantilla} · ${fdate(v.fecha)} · ${(p && p.nombre) || ''} · ${v.pendientes} pendientes`)); }))));
+  if (!ro) main.append(h('section', { class: 'panel danger' }, h('h2', {}, 'Eliminar expediente'), delBtn(exp)));
+}
+function delBtn(exp) {
+  const box = h('div', {});
+  const b1 = h('button', { class: 'btn', onclick: () => { box.replaceChildren(h('p', {}, '¿Eliminar este expediente? Se ocultará para todos los usuarios.'), h('button', { class: 'btn warnb', onclick: async () => { exp.borrado = true; await saveExp(exp); go('inicio'); } }, 'Sí, eliminar'), ' ', h('button', { class: 'btn', onclick: () => rerender() }, 'Cancelar')); } }, 'Eliminar…');
+  box.append(b1); return box;
+}
+
+function setVal(exp, k, v, redraw) {
+  exp.d[k] = v;
+  if (k === 'superficie_construccion' && (exp.d.superficie_construida === undefined || exp.d.superficie_construida === '' || exp.d._sc_auto)) { exp.d.superficie_construida = v; exp.d._sc_auto = true; }
+  if (k === 'superficie_construida') exp.d._sc_auto = false;
+  saveExp(exp);
+  if (redraw) rerender();
+}
+function fieldWrap(f, ctrl, extra) {
+  const id = 'f_' + f.k;
+  return h('div', { class: 'field ' + (f.type || '') },
+    f.l ? h('label', { for: id }, f.l, f.req ? h('span', { class: 'req', title: 'Obligatorio' }, ' *') : null, f.u ? h('span', { class: 'unit' }, ` (${f.u})`) : null) : null,
+    ctrl, f.help ? h('div', { class: 'help' }, f.help) : null, extra || null);
+}
+function input(exp, f, type, attrs = {}) {
+  const v = exp.d[f.k];
+  return h('input', Object.assign({ id: 'f_' + f.k, type, value: v ?? '', placeholder: f.ph || '', oninput: e => { let x = e.target.value; if (type === 'number') x = x === '' ? '' : +x; setVal(exp, f.k, x); }, onchange: () => rerenderIfDep(f.k) }, attrs));
+}
+const DEP = ['municipio', 'gas_lp', 'simulacros_realizados', 'superficie_construccion', 'altura', 'salidas_cantidad', 'inv_gases', 'inv_liq_inflamables', 'inv_liq_combustibles', 'inv_solidos', 'inv_piroforicos', 'superficie_construida'];
+function rerenderIfDep(k) { if (DEP.includes(k)) { const y = window.scrollY; rerender(); window.scrollTo(0, y); } }
+function selectEl(id, opts, val, onch, empty = 'Seleccione…') {
+  const s = h('select', { id, onchange: e => onch(e.target.value) }, h('option', { value: '' }, empty));
+  for (const o of opts) { const [v, l] = Array.isArray(o) ? o : [o, o]; s.append(h('option', { value: v, selected: val === v }, l)); }
+  return s;
+}
+function renderField(exp, f) {
+  const d = exp.d;
+  switch (f.type) {
+    case 'municipio': return fieldWrap(f, municipioPicker(exp));
+    case 'text': case 'tel': return fieldWrap(f, input(exp, f, f.type === 'tel' ? 'tel' : 'text', f.type === 'tel' ? { autocomplete: 'tel' } : {}));
+    case 'area': return fieldWrap(f, h('textarea', { id: 'f_' + f.k, rows: 3, placeholder: f.ph || '', oninput: e => setVal(exp, f.k, e.target.value) }, d[f.k] || ''));
+    case 'num': return fieldWrap(f, input(exp, f, 'number', { inputMode: 'decimal', min: 0, step: 'any' }));
+    case 'int': return fieldWrap(f, input(exp, f, 'number', { inputMode: 'numeric', min: 0, step: 1, pattern: '[0-9]*' }));
+    case 'date': return fieldWrap(f, input(exp, f, 'date'));
+    case 'month': return fieldWrap(f, input(exp, f, 'month'));
+    case 'sel': return fieldWrap(f, selectEl('f_' + f.k, f.opts, d[f.k], v => setVal(exp, f.k, v)));
+    case 'yn': return fieldWrap(f, seg(f.k, YN, d[f.k], v => setVal(exp, f.k, v, true)));
+    case 'info': return h('div', { class: 'info' }, f.l ? h('b', {}, f.l + '. ') : null, f.text);
+    case 'photos': return fieldWrap(f, photoField(exp, f));
+    case 'logo': return fieldWrap(f, photoField(exp, f, true));
+    case 'list': return fieldWrap(f, listField(exp, f));
+    case 'latlng': return fieldWrap(f, latlngField(exp, f));
+    case 'nom002': return nom002Box(exp);
+    case 'estr': return estrField(exp);
+    case 'noestr': return noestrField(exp);
+    case 'grid': return gridField(exp, f);
+    case 'multi': return fieldWrap(f, multiField(exp, f));
+    case 'colores': return fieldWrap(f, coloresField(exp));
+    case 'tabla': return h('div', { class: 'field' }, h('div', { class: 'label' }, f.l), h('div', { class: 'scroll' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ...f.head.map(x => h('th', {}, x)))), h('tbody', {}, ...f.rows.map(r => h('tr', {}, ...r.map(x => h('td', {}, x))))))), f.foot ? h('div', { class: 'help' }, f.foot) : null);
+    case 'salidas': return fieldWrap(f, salidasField(exp));
+    case 'cal': return fieldWrap(f, calField(exp));
+  }
+  return h('div', {}, f.l);
+}
+function seg(name, opts, val, onch) {
+  const g = h('div', { class: 'seg', role: 'radiogroup' });
+  for (const o of opts) {
+    const id = `r_${name}_${String(o).replace(/\W/g, '')}`;
+    g.append(h('input', { type: 'radio', name: 'r_' + name, id, value: o, checked: val === o, onchange: () => onch(o) }), h('label', { for: id }, o));
+  }
+  return g;
+}
+function municipioPicker(exp) {
+  const d = exp.d; const box = h('div', { class: 'muni-pick', role: 'radiogroup', id: 'f_municipio' });
+  for (const [k, m] of Object.entries(MUNICIPIOS)) {
+    box.append(h('button', { type: 'button', class: 'muni' + (d.municipio === k ? ' on' : ''), style: `--m:${m.color};--ms:${m.soft}`, 'aria-pressed': d.municipio === k, onclick: () => cambiarMunicipio(exp, k) },
+      h('span', { class: 'badge big', style: `--m:${m.color};--ms:${m.soft}` }, k), h('span', {}, m.nombre)));
+  }
+  const conf = h('div', { id: 'muni-confirm' });
+  return h('div', {}, box, conf);
+}
+function cambiarMunicipio(exp, k) {
+  const d = exp.d;
+  if (d.municipio === k) return;
+  const apply = () => { d.municipio = k; exp.folio = siguienteFolio(k); saveExp(exp); rerender(); };
+  if (!d.municipio) return apply();
+  const c = $('#muni-confirm');
+  c.replaceChildren(h('div', { class: 'notice' }, `Cambiar a ${MUNICIPIOS[k].nombre} asigna un folio nuevo y el PIPC se generará con la plantilla de ese municipio. `,
+    h('button', { type: 'button', class: 'btn warnb', onclick: apply }, 'Cambiar municipio'), ' ', h('button', { type: 'button', class: 'btn', onclick: () => c.replaceChildren() }, 'Cancelar')));
+}
+function photoField(exp, f, single) {
+  const arr = single ? (exp.d[f.k] ? [exp.d[f.k]] : []) : (exp.d[f.k] || []);
+  const grid = h('div', { class: 'thumbs' });
+  arr.forEach((ph, i) => {
+    const img = h('img', { alt: f.l + ' ' + (i + 1), loading: 'lazy' });
+    photoURL(ph).then(u => { img.src = u; });
+    grid.append(h('figure', { class: 'thumb' }, img,
+      h('input', { type: 'text', class: 'cap', placeholder: 'Pie de foto', value: ph.caption || '', 'aria-label': 'Pie de foto', oninput: e => { ph.caption = e.target.value; saveExp(exp); } }),
+      h('button', { type: 'button', class: 'x', 'aria-label': 'Quitar foto', onclick: () => { if (single) exp.d[f.k] = null; else arr.splice(i, 1); saveExp(exp); rerender(); } }, '×'),
+      ph.url ? null : h('span', { class: 'local', title: 'Guardada solo en este dispositivo' }, 'local')));
+  });
+  const add = async files => {
+    let list = Array.from(files || []); if (!list.length) return;
+    if (f.max) { const room = f.max - (exp.d[f.k] || []).length; if (list.length > room) toast(`Máximo ${f.max} fotos en esta sección.`, 'err'); list = list.slice(0, Math.max(0, room)); if (!list.length) return; }
+    toast(`Procesando ${list.length} foto(s)…`);
+    for (const file of list) {
+      try {
+        const c = single ? await compress(file, 800, 0.9) : await compress(file);
+        const ph = await storePhoto(c.blob, c.w, c.h);
+        if (single) exp.d[f.k] = ph; else { exp.d[f.k] = exp.d[f.k] || []; exp.d[f.k].push(ph); }
+      } catch (e) { toast('No se pudo leer una imagen. Use JPG o PNG.', 'err'); }
+    }
+    await saveExp(exp); rerender();
+  };
+  const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'f_' + f.k, class: 'vh', onchange: e => add(e.target.files) });
+  const gal = h('input', { type: 'file', accept: 'image/*', multiple: !single, id: 'g_' + f.k, class: 'vh', onchange: e => add(e.target.files) });
+  if (f.max && arr.length >= f.max) return h('div', {}, grid, h('div', { class: 'help' }, `Ya tiene las ${f.max} fotos permitidas. Quite una para cambiarla.`));
+  return h('div', {}, grid, h('div', { class: 'photo-btns' },
+    cam, h('label', { for: 'f_' + f.k, class: 'btn small' }, single ? 'Tomar foto' : '📷 Tomar foto'),
+    gal, h('label', { for: 'g_' + f.k, class: 'btn small' }, single ? 'Elegir imagen' : 'Elegir de galería')));
+}
+function listField(exp, f) {
+  const arr = exp.d[f.k] = exp.d[f.k] || [];
+  const box = h('div', { class: 'list' });
+  arr.forEach((it, i) => {
+    const row = h('div', { class: 'list-row' });
+    for (const [ck, cl, ct, co] of f.cols) {
+      const id = `l_${f.k}_${i}_${ck}`;
+      let ctrl;
+      if (ct === 'sel') ctrl = selectEl(id, co, it[ck], v => { it[ck] = v; saveExp(exp); });
+      else ctrl = h('input', { id, type: ct === 'int' || ct === 'num' ? 'number' : ct === 'tel' ? 'tel' : ct, inputMode: ct === 'int' ? 'numeric' : ct === 'num' ? 'decimal' : undefined, min: ct === 'int' || ct === 'num' ? 0 : undefined, step: ct === 'num' ? 'any' : undefined, value: it[ck] ?? '', oninput: e => { it[ck] = e.target.value; saveExp(exp); } });
+      row.append(h('div', { class: 'cell' }, h('label', { for: id }, cl), ctrl));
+    }
+    row.append(h('button', { type: 'button', class: 'x', 'aria-label': 'Quitar renglón', onclick: () => { arr.splice(i, 1); saveExp(exp); rerender(); } }, '×'));
+    box.append(row);
+  });
+  if (!f.max || arr.length < f.max) box.append(h('button', { type: 'button', class: 'btn small', onclick: () => { arr.push({}); saveExp(exp); rerender(); } }, '+ Agregar renglón'));
+  return box;
+}
+function latlngField(exp, f) {
+  const c = exp.d.coords = exp.d.coords || {};
+  const msg = h('div', { class: 'help', id: 'gps-msg' });
+  const setC = (lat, lng) => { c.lat = lat; c.lng = lng; saveExp(exp); rerender(); };
+  return h('div', {},
+    h('div', { class: 'two' },
+      h('div', { class: 'cell' }, h('label', { for: 'f_lat' }, 'Latitud'), h('input', { id: 'f_lat', type: 'text', inputMode: 'decimal', value: c.lat ?? '', placeholder: '21.161908', oninput: e => { c.lat = e.target.value; saveExp(exp); } })),
+      h('div', { class: 'cell' }, h('label', { for: 'f_lng' }, 'Longitud'), h('input', { id: 'f_lng', type: 'text', inputMode: 'decimal', value: c.lng ?? '', placeholder: '-86.851528', oninput: e => { c.lng = e.target.value; saveExp(exp); } }))),
+    h('div', { class: 'photo-btns' },
+      h('button', { type: 'button', class: 'btn small', onclick: () => {
+        if (!navigator.geolocation) { msg.textContent = 'Este dispositivo no ofrece ubicación aquí.'; return; }
+        msg.textContent = 'Buscando ubicación…';
+        try { navigator.geolocation.getCurrentPosition(p => setC(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)), () => { msg.textContent = 'La ubicación no está disponible en esta vista. Escriba las coordenadas o pegue un enlace de Google Maps abajo.'; }, { timeout: 10000, enableHighAccuracy: true }); } catch (e) { msg.textContent = 'La ubicación no está disponible en esta vista.'; }
+      } }, 'Usar mi ubicación'),
+      h('input', { type: 'text', class: 'paste', placeholder: 'Pegue aquí un enlace de Google Maps o "lat, long"', 'aria-label': 'Enlace de mapa o coordenadas', onchange: e => {
+        const s = e.target.value; const m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+        if (m) setC((+m[1]).toFixed(6), (+m[2]).toFixed(6)); else msg.textContent = 'No se encontraron coordenadas en el texto pegado.';
+      } })), msg,
+    exp.gps ? h('div', { class: 'help' }, `Ubicación del levantamiento registrada: ${exp.gps.lat}, ${exp.gps.lng}`) : null);
+}
+function nom002Box(exp) {
+  const r = nom002(exp.d);
+  const tbl = h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Concepto'), h('th', {}, 'Valor'), h('th', {}, 'Umbral alto'), h('th', {}, 'Grado'))),
+    h('tbody', {}, ...r.rows.map(x => h('tr', {}, h('td', {}, x.l), h('td', { class: 'num' }, x.v === null ? '—' : fmt(x.v) + ' ' + x.u), h('td', { class: 'num' }, x.k === 'piroforicos' ? 'cualquier cantidad' : '≥ ' + fmt(x.lim) + ' ' + x.u), h('td', {}, x.grado ? h('span', { class: 'pill ' + (x.grado === 'Alto' ? 'hi' : 'lo') }, x.grado) : '—'))),
+      h('tr', {}, h('td', {}, 'Altura del inmueble'), h('td', { class: 'num' }, exp.d.altura ? fmt(+exp.d.altura) + ' m' : '—'), h('td', { class: 'num' }, '≥ 30 m'), h('td', {}, exp.d.altura ? h('span', { class: 'pill ' + (r.altura30 ? 'hi' : 'lo') }, r.altura30 ? 'Alto' : 'Ordinario') : '—'))));
+  return h('div', { class: 'field' }, h('div', { class: 'label' }, 'Grado de riesgo de incendio (cálculo automático)'), h('div', { class: 'scroll' }, tbl),
+    r.rows.some(x => x.v !== null) ? h('div', { class: 'help' }, `Fórmula de materiales combustibles (Tabla A1): ${r.terms.map(t => fmt(t.v) + '/' + fmt(t.lim)).join(' + ')} = ${r.suma.toFixed(2)}. Si da 1 o más, el riesgo es alto. Esta fórmula se dibuja con sus datos en el PIPC.`) : null,
+    h('div', { class: 'calc' }, 'Resultado calculado: ', r.calculado ? h('span', { class: 'pill ' + (r.calculado === 'Alto' ? 'hi' : 'lo') }, r.calculado.toUpperCase()) : 'capture los inventarios'),
+    h('label', { for: 'f_riesgo_conf' }, 'Confirmación del asesor'),
+    selectEl('f_riesgo_conf', [['Ordinario', 'Ordinario'], ['Alto', 'Alto']], exp.d.riesgo_incendio_confirmado, v => setVal(exp, 'riesgo_incendio_confirmado', v), 'Usar el cálculo'));
+}
+function estrField(exp) {
+  const st = exp.d.estr = exp.d.estr || {};
+  const box = h('div', { class: 'rows' });
+  for (const [k, l] of ESTRUCTURAL) {
+    const x = st[k] = st[k] || {};
+    box.append(h('div', { class: 'rowcard' }, h('div', { class: 'label' }, l),
+      seg('estr_' + k, YN, x.resp, v => { x.resp = v; saveExp(exp); rerender(); }),
+      x.resp === 'Sí' ? h('div', { class: 'two' },
+        h('div', { class: 'cell' }, h('label', { for: 'en_' + k }, 'Nivel de riesgo'), selectEl('en_' + k, NIVEL, x.nivel, v => { x.nivel = v; saveExp(exp); })),
+        h('div', { class: 'cell' }, h('label', { for: 'ed_' + k }, 'Descripción del daño'), selectEl('ed_' + k, [['grietas_superficiales', 'Grietas superficiales'], ['grietas_continuas', 'Grietas continuas'], ['fractura', 'Fractura']], x.dano, v => { x.dano = v; saveExp(exp); }))) : null,
+      h('input', { type: 'text', placeholder: 'Observación', 'aria-label': 'Observación: ' + l, value: x.obs || '', oninput: e => { x.obs = e.target.value; saveExp(exp); } })));
+  }
+  return h('div', { class: 'field' }, box);
+}
+function noestrField(exp) {
+  const st = exp.d.noestr = exp.d.noestr || {};
+  const box = h('div', { class: 'rows' });
+  for (const [k, l, tbl] of NO_ESTRUCTURAL) {
+    const x = st[k] = st[k] || {};
+    box.append(h('div', { class: 'rowcard' }, h('div', { class: 'label' }, l, tbl ? null : h('span', { class: 'muted small' }, ' (solo en el PDF)')),
+      selectEl('ne_' + k, NOESTR, x.nivel, v => { x.nivel = v; saveExp(exp); }),
+      h('input', { type: 'text', placeholder: 'Observación', 'aria-label': 'Observación: ' + l, value: x.obs || '', oninput: e => { x.obs = e.target.value; saveExp(exp); } })));
+  }
+  return h('div', { class: 'field' }, h('div', { class: 'help' }, 'En el PIPC, “Sin riesgo” y “Riesgo bajo” se marcan como Bajo/Bueno, “Riesgo medio” como Medio/Regular y “Riesgo alto” como Alto/Malo.'), box);
+}
+function gridRows(tid) { return (GRIDS[tid] && GRIDS[tid].rows) || (S.man && S.man.meta.grids[tid]) || []; }
+function gridField(exp, f) {
+  const G = GRIDS[f.grid]; const key = 'g_' + f.grid; const st = exp.d[key] = exp.d[key] || {};
+  const det = h('details', { class: 'gridbox' }, h('summary', {}, G.titulo, h('span', { class: 'muted small' }, ` · ${Object.values(st).filter(lleno).length}/${gridRows(f.grid).length}`)));
+  const box = h('div', { class: 'rows' });
+  for (const [rk, lab] of gridRows(f.grid)) {
+    const x = st[rk] = st[rk] || {};
+    const card = h('div', { class: 'rowcard' }, h('div', { class: 'label' }, lab));
+    const ctr = h('div', { class: 'grid-ctrls' });
+    for (const c of G.cols) ctr.append(h('div', { class: 'cell' }, h('label', { for: `g_${f.grid}_${rk}_${c.g}` }, c.label), selectEl(`g_${f.grid}_${rk}_${c.g}`, c.opts, x[c.g], v => { x[c.g] = v; saveExp(exp); }, '—')));
+    for (const [tk, tl] of G.texts) ctr.append(h('div', { class: 'cell wide' }, h('label', { for: `g_${f.grid}_${rk}_${tk}` }, tl), h('input', { id: `g_${f.grid}_${rk}_${tk}`, type: 'text', value: x[tk] || '', oninput: e => { x[tk] = e.target.value; saveExp(exp); } })));
+    card.append(ctr); box.append(card);
+  }
+  det.append(box);
+  return h('div', { class: 'field' }, det, f.help ? h('div', { class: 'help' }, f.help) : null);
+}
+function salidasField(exp) {
+  const st = exp.d.salidas_grid = exp.d.salidas_grid || {};
+  const n = Math.min(+exp.d.salidas_cantidad || 1, 5);
+  const box = h('div', { class: 'rows' });
+  for (const [rk, l] of SALIDAS_Q) {
+    const x = st[rk] = st[rk] || {};
+    const ctr = h('div', { class: 'grid-ctrls' });
+    for (let s = 1; s <= n; s++) ctr.append(h('div', { class: 'cell' }, h('label', { for: `sal_${rk}_${s}` }, 'Salida ' + s), selectEl(`sal_${rk}_${s}`, [['si', 'Sí'], ['no', 'No']], x['s' + s], v => { x['s' + s] = v; saveExp(exp); }, '—')));
+    ctr.append(h('div', { class: 'cell wide' }, h('label', { for: `sal_${rk}_obs` }, 'Observaciones'), h('input', { id: `sal_${rk}_obs`, type: 'text', value: x.obs || '', oninput: e => { x.obs = e.target.value; saveExp(exp); } })));
+    box.append(h('div', { class: 'rowcard' }, h('div', { class: 'label' }, l), ctr));
+  }
+  return h('details', { class: 'gridbox' }, h('summary', {}, `Condición de ${n} salida(s)`), h('p', { class: 'help' }, 'El número de columnas sigue la cantidad de salidas del paso 5 (máximo 5 en la tabla del PIPC).'), box);
+}
+function calField(exp) {
+  const st = exp.d.calendario = exp.d.calendario || {};
+  const M = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  const tbl = h('table', { class: 'cal' }, h('thead', {}, h('tr', {}, h('th', {}, 'Actividad'), ...M.map((x, i) => h('th', { title: MESES_L[i] }, x)))));
+  const tb = h('tbody');
+  for (const [act, lab] of (S.man ? S.man.meta.cal : [])) {
+    const sel = st[act] = st[act] || [];
+    tb.append(h('tr', {}, h('th', { scope: 'row' }, `${act}. ${lab}`), ...M.map((_, i) => h('td', {}, h('input', { type: 'checkbox', 'aria-label': `${lab}: ${MESES_L[i]}`, checked: sel.includes(i), onchange: e => { const a = st[act]; if (e.target.checked) a.push(i); else a.splice(a.indexOf(i), 1); saveExp(exp); } })))));
+  }
+  tbl.append(tb);
+  return h('details', { class: 'gridbox' }, h('summary', {}, 'Abrir calendario'), h('div', { class: 'scroll' }, tbl));
+}
+function multiField(exp, f) {
+  const cur = [].concat(exp.d[f.k] || []);
+  return h('div', { class: 'checks', role: 'group' }, ...f.opts.map(([v, l]) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: cur.includes(v), onchange: e => {
+    let a = [].concat(exp.d[f.k] || []); a = e.target.checked ? [...new Set([...a, v])] : a.filter(x => x !== v); setVal(exp, f.k, a);
+  } }), ' ', l)));
+}
+function coloresField(exp) {
+  const st = exp.d.colores = exp.d.colores || {};
+  const fila = (k, l, def) => h('div', { class: 'cell' }, h('label', { for: 'col_' + k }, l),
+    selectEl('col_' + k, COLOR_OPTS, st[k] || '', v => { st[k] = v; saveExp(exp); }, def ? `Del PIPC base: ${def}` : 'Seleccione…'));
+  return h('div', { class: 'mini-grid' }, fila('coordinador', 'Coordinador General y suplente', ''), ...BRIGADAS.map(([k, n, def]) => fila(k, nomBrig(n), def)));
+}
+
+/* ---------- perfil */
+function vistaPerfil(main) {
+  const p = S.perfil = S.perfil || { nombre: S.meName || '', cargo: 'Asesor de Protección Civil' };
+  const save = async () => {
+    p.upd = nowISO(); await IDB.put('kv', 'perfil', p);
+    if (S.db && S.uid !== 'local') { try { const c = Object.assign({}, p); delete c.fotoLocal; delete c.firmaLocal; await S.db.doc('perfiles/' + S.uid).set(c); } catch (e) { } }
+    renderTop();
+  };
+  const setP = (k, v) => { p[k] = v; save(); };
+  const ph = h('div', { class: 'perfil-foto' }, avatar(p, 112));
+  const pick = async (file, k) => {
+    if (!file) return;
+    const c = k === 'foto' ? await squareCrop(file) : await compress(file, 800, 0.9);
+    const st = await storePhoto(c.blob, c.w, c.h);
+    p[k + 'Pid'] = st.pid; p[k + 'Url'] = st.url || ''; p[k + 'Local'] = URL.createObjectURL(c.blob);
+    await save(); rerender(); toast(k === 'foto' ? 'Foto de perfil actualizada' : 'Firma guardada');
+  };
+  main.append(h('h1', {}, 'Mi perfil'),
+    h('p', { class: 'muted' }, 'Su foto y su nombre visible aparecen en la barra superior, en el historial de cada expediente y en el PDF. Nombre y cargo van en las firmas de las cartas de decir verdad del PIPC.'),
+    h('section', { class: 'panel perfil' }, ph,
+      h('div', { class: 'photo-btns' },
+        h('input', { type: 'file', accept: 'image/*', capture: 'user', id: 'pf_cam', class: 'vh', onchange: e => pick(e.target.files[0], 'foto') }), h('label', { for: 'pf_cam', class: 'btn small' }, 'Tomar foto'),
+        h('input', { type: 'file', accept: 'image/*', id: 'pf_gal', class: 'vh', onchange: e => pick(e.target.files[0], 'foto') }), h('label', { for: 'pf_gal', class: 'btn small' }, 'Elegir de galería')),
+      h('div', { class: 'help' }, 'Se recorta en cuadrado y se guarda en menos de 2 MB.'),
+      ...[['nombre', 'Nombre visible'], ['cargo', 'Cargo'], ['reg_municipal', 'Registro municipal como prestador de servicios'], ['reg_estatal', 'Registro estatal como prestador de servicios']].map(([k, l]) =>
+        h('div', { class: 'field' }, h('label', { for: 'p_' + k }, l), h('input', { id: 'p_' + k, type: 'text', value: p[k] || '', oninput: e => setP(k, e.target.value) }))),
+      h('div', { class: 'field' }, h('div', { class: 'label' }, 'Firma digitalizada (opcional)'),
+        (p.firmaUrl || p.firmaLocal) ? h('img', { src: p.firmaUrl || p.firmaLocal, alt: 'Firma', class: 'firma' }) : null,
+        h('input', { type: 'file', accept: 'image/*', id: 'pf_firma', class: 'vh', onchange: e => pick(e.target.files[0], 'firma') }), h('label', { for: 'pf_firma', class: 'btn small' }, 'Subir firma')),
+      h('div', { class: 'help' }, `Rol en esta herramienta: ${{ admin: 'Administrador', asesor: 'Asesor / Elaborador', revisor: 'Revisor (solo lectura)' }[S.role]}. El rol sigue el nivel con que se compartió la aplicación.`)),
+    h('section', { class: 'panel' }, h('h2', {}, 'Aviso de privacidad'), h('p', { class: 'small' }, 'Los datos de brigadistas y teléfonos se tratan como confidenciales: solo los ven usuarios con acceso a esta aplicación, y en el PIPC los teléfonos aparecen como “CONFIDENCIAL”. La información se usa únicamente para elaborar el Programa Interno de Protección Civil del inmueble.')));
+}
+
+/* ---------- administración */
+function vistaAdmin(main) {
+  if (S.role !== 'admin') { main.append(h('p', {}, 'Solo el administrador puede ver esta sección.')); return; }
+  main.append(h('h1', {}, 'Administración'));
+  const aut = h('section', { class: 'panel' }, h('h2', {}, 'Catálogo de autoridades por municipio'), h('p', { class: 'muted small' }, 'Datos para portada, directorio y carta de presentación. Editable; no está fijo en el código.'));
+  for (const [k, m] of Object.entries(MUNICIPIOS)) {
+    const a = S.autoridades[k];
+    const box = h('div', { class: 'aut', style: `--m:${m.color};--ms:${m.soft}` }, h('h3', {}, badge(k), ' ', m.nombre));
+    for (const [f, l] of [['dependencia', 'Dependencia'], ['domicilio', 'Domicilio'], ['telefono', 'Teléfono'], ['reglamento', 'Reglamento']]) {
+      box.append(h('div', { class: 'field' }, h('label', { for: `a_${k}_${f}` }, l), h('input', { id: `a_${k}_${f}`, type: 'text', value: a[f] || '', oninput: e => { a[f] = e.target.value; } })));
+    }
+    aut.append(box);
+  }
+  aut.append(h('button', { class: 'btn primary', onclick: async () => { if (!S.db) return toast('Sin conexión a la nube: no se guardó.', 'err'); try { await S.db.doc('config/municipios').set(S.autoridades); toast('Catálogo guardado'); } catch (e) { toast('No se pudo guardar el catálogo.', 'err'); } } }, 'Guardar catálogo'));
+  main.append(aut);
+  const obs = h('section', { class: 'panel' }, h('h2', {}, 'Observaciones a plantillas'),
+    h('p', { class: 'muted small' }, 'La herramienta nunca cambia la redacción base por su cuenta. Una observación autorizada se aplica en una nueva versión de la plantilla; las versiones anteriores se conservan. Plantillas vigentes: v3 (BJ, SOL, PM), con los cambios solicitados el 27-nov-2026.'));
+  const tbl = h('div', { class: 'rows' });
+  for (const o of S.obs) {
+    tbl.append(h('div', { class: 'rowcard obs ' + (o.estado || 'Pendiente').toLowerCase() },
+      h('div', { class: 'label' }, h('b', {}, (o.clave || '') + ' '), o.titulo || ''),
+      h('div', { class: 'small' }, h('b', {}, 'Texto actual: '), o.actual || '—'), h('div', { class: 'small' }, h('b', {}, 'Propuesta: '), o.propuesta || '—'),
+      h('div', { class: 'small muted' }, (o.fundamento ? 'Fundamento: ' + o.fundamento + ' · ' : '') + 'Aplica a: ' + (o.municipios || '—')),
+      h('div', { class: 'grid-ctrls' }, h('div', { class: 'cell' }, h('label', { for: 'o_' + o.id }, 'Estado'), selectEl('o_' + o.id, ['Pendiente', 'Autorizada', 'Rechazada', 'Aplicada'], o.estado, async v => { try { await S.db.doc('config/obs/items/' + o.id).update({ estado: v, decidido: nowISO(), decidioPor: S.uid }); toast('Estado actualizado'); } catch (e) { toast('No se pudo guardar.', 'err'); } }, 'Pendiente')))));
+  }
+  if (!S.obs.length) tbl.append(h('p', { class: 'muted' }, S.db ? 'Sin observaciones registradas.' : 'Conéctese a la nube para ver las observaciones.'));
+  obs.append(tbl);
+  const nf = {};
+  obs.append(h('details', {}, h('summary', {}, 'Registrar una observación nueva'),
+    ...[['titulo', 'Título'], ['actual', 'Texto actual'], ['propuesta', 'Propuesta'], ['fundamento', 'Fundamento'], ['municipios', 'Municipio(s) afectado(s)']].map(([k, l]) => h('div', { class: 'field' }, h('label', { for: 'no_' + k }, l), h('input', { id: 'no_' + k, type: 'text', oninput: e => { nf[k] = e.target.value; } }))),
+    h('button', { class: 'btn primary', onclick: async () => { if (!S.db || !nf.titulo) return toast('Escriba al menos el título.', 'err'); try { await S.db.collection('config/obs/items').add(Object.assign({ estado: 'Pendiente', creado: nowISO(), creadoPor: S.uid, orden: Date.now() }, nf)); toast('Observación registrada'); } catch (e) { toast('No se pudo guardar.', 'err'); } } }, 'Registrar')));
+  main.append(obs);
+}
+
+/* ---------------------------------------------------------------- generación */
+async function saveFile(filename, blob) {
+  if (!S.downloads) {   // fuera de claude.ai: descarga normal del navegador
+    try { const u = URL.createObjectURL(blob); const a = h('a', { href: u, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast('Archivo listo: ' + filename, 'ok'); return true; }
+    catch (e) { toast('No se pudo descargar el archivo.', 'err'); return false; }
+  }
+  try { await S.downloads.save({ filename, data: blob }); toast('Archivo listo: ' + filename, 'ok'); return true; }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') toast('Descarga cancelada.');
+    else if (c === 'host_unavailable') toast('Esta app de Claude no puede guardar archivos. Ábrala en un navegador o computadora.', 'err');
+    else toast('No se pudo descargar el archivo (' + (c || 'error') + ').', 'err');
+    return false;
+  }
+}
+const safeName = s => (s || 'SinNombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50) || 'SinNombre';
+async function resolvePhotos(exp, forPdf) {
+  const out = {};
+  for (const [k, f] of Object.entries(FIELD)) {
+    if (f.type !== 'photos') continue;
+    const arr = exp.d[k] || []; out[k] = [];
+    for (const ph of arr) {
+      const b = await photoBlob(ph); if (!b) continue;
+      const item = { w: ph.w, h: ph.h, caption: ph.caption || '', ext: 'jpeg' };
+      if (forPdf) item.dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+      else item.bytes = new Uint8Array(await b.arrayBuffer());
+      out[k].push(item);
+    }
+  }
+  return out;
+}
+async function logoData(exp) {
+  const ph = exp.d.logo; if (!ph) return null;
+  const b = await photoBlob(ph); if (!b) return null;
+  return { bytes: new Uint8Array(await b.arrayBuffer()), ext: 'jpeg', w: ph.w, h: ph.h };
+}
+async function plantilla(m) {
+  if (!S.tpl[m]) {
+    // las plantillas se publican en base64 (.txt) porque el hospedaje no sirve .docx
+    const r = await fetch(MUNICIPIOS[m].plantilla); if (!r.ok) throw new Error('No se pudo cargar la plantilla');
+    const bin = atob((await r.text()).trim()); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    S.tpl[m] = u.buffer;
+  }
+  return S.tpl[m].slice(0);
+}
+function busy(on, msg) {
+  let b = $('#busy');
+  if (on) { if (!b) { b = h('div', { id: 'busy', role: 'status' }, h('div', { class: 'spin' }), h('span', { id: 'busy-msg' })); document.body.append(b); } $('#busy-msg').textContent = msg; }
+  else if (b) b.remove();
+}
+async function generarWord(exp) {
+  const falt = missingRequired(exp.d);
+  if (falt.length) { toast('Faltan datos obligatorios: ' + falt.join(', '), 'err'); return; }
+  const m = exp.d.municipio;
+  try {
+    busy(true, 'Preparando la plantilla de ' + MUNICIPIOS[m].corto + '…');
+    const [buf, fotos, logo] = await Promise.all([plantilla(m), resolvePhotos(exp), logoData(exp)]);
+    busy(true, 'Integrando la información en el PIPC…');
+    const data = buildData(exp, S.perfil, S.man, fotos, logo);
+    data.media = await Draw.media(exp.d, S.man);
+    const { blob, report } = await PIPCEngine.generate(buf, data);
+    const fecha = new Date().toISOString().slice(0, 10);
+    const archivo = `PIPC_${m}_${safeName(exp.d.nombre_comercial)}_${fecha}.docx`;
+    const pend = [...new Set(report.pending)];
+    S.lastReport = { exp: exp.id, archivo, fecha: nowISO(), filled: [...report.filled], pending: pend, gridPending: [...report.gridPending], gridFilled: [...report.gridFilled], labels: data.labels, warns: warnings(exp), blob };
+    exp.versiones = exp.versiones || [];
+    exp.versiones.push({ archivo, fecha: nowISO(), uid: S.uid, plantilla: 'v3', pendientes: pend.length + report.gridPending.size });
+    await saveExp(exp);
+    busy(false); rerender();
+    setTimeout(() => { const r = $('#reporte'); if (r) r.scrollIntoView({ behavior: 'smooth' }); }, 50);
+    await saveFile(archivo, blob);
+  } catch (e) { busy(false); toast('No se pudo generar el Word: ' + (e.message || e), 'err'); console.error(e); }
+}
+function reportePanel(R) {
+  const sec = S.man.sections; const gs = { circ: 'Riesgos circundantes', fen_geo: 'Fenómenos geológicos', fen_hid: 'Fenómenos hidrometeorológicos', fen_fq: 'Fenómenos físico-químicos', fen_san: 'Fenómenos sanitarios', fen_soc: 'Fenómenos socio-organizativos', estr: 'Riesgos estructurales', noestr: 'Riesgos no estructurales', inst1: 'Instalaciones eléctricas', inst2: 'Instalaciones hidrosanitarias', alerta: 'Sistema de alertamiento', salidas: 'Salidas de emergencia', senal: 'Señalización', concentrado: 'Concentrado de agentes perturbadores' };
+  const where = k => (sec[k] || []).map(s => s === 'Tabla de contenido' ? 'Cartas y datos generales' : s).join(', ');
+  const byGrid = {}; for (const g of R.gridPending) { const t = g.split('.')[0]; byGrid[t] = (byGrid[t] || 0) + 1; }
+  const txt = () => {
+    const L = [`REPORTE DE INTEGRACIÓN · ${R.archivo}`, `Generado: ${fdate(R.fecha)}`, '', `Campos vaciados: ${R.filled.length}`, `Marcadores pendientes: ${R.pending.length}`, ''];
+    L.push('PENDIENTES (resaltados en amarillo en el Word):'); for (const k of R.pending) L.push(`- ${R.labels[k] || k}  →  ${where(k)}`);
+    L.push('', 'TABLAS CON RENGLONES SIN MARCAR (XX resaltado):'); for (const [t, n] of Object.entries(byGrid)) L.push(`- ${gs[t] || t}: ${n} renglón(es)`);
+    L.push('', 'AVISOS NORMATIVOS:'); for (const [t, x] of R.warns) L.push(`- ${t}: ${x}`);
+    return L.join('\n');
+  };
+  return h('section', { class: 'panel report', id: 'reporte' }, h('h2', {}, 'Reporte de integración'),
+    h('div', { class: 'stats' }, h('div', {}, h('b', {}, R.filled.length), h('span', {}, 'campos vaciados')), h('div', {}, h('b', {}, R.pending.length), h('span', {}, 'marcadores pendientes')), h('div', {}, h('b', {}, R.gridPending.length), h('span', {}, 'renglones de tablas sin marcar'))),
+    h('p', { class: 'small' }, R.archivo, ' · el índice se actualiza al abrir el documento en Word (acepte “actualizar campos”).'),
+    h('div', { class: 'photo-btns' }, h('button', { class: 'btn primary', onclick: () => saveFile(R.archivo, R.blob) }, 'Descargar Word otra vez'), h('button', { class: 'btn', onclick: () => saveFile(R.archivo.replace(/\.docx$/, '_REPORTE.txt'), new Blob([txt()], { type: 'text/plain' })) }, 'Descargar reporte')),
+    h('details', {}, h('summary', {}, `Pendientes por sección (${R.pending.length})`), h('ul', { class: 'pend-list' }, ...R.pending.map(k => h('li', {}, h('b', {}, R.labels[k] || k), h('span', { class: 'muted' }, ' · ' + where(k)))))),
+    Object.keys(byGrid).length ? h('details', {}, h('summary', {}, 'Tablas con renglones sin marcar'), h('ul', { class: 'pend-list' }, ...Object.entries(byGrid).map(([t, n]) => h('li', {}, h('b', {}, gs[t] || t), ` · ${n} renglón(es)`)))) : null);
+}
+
+/* ---------------------------------------------------------------- PDF del levantamiento */
+function valorTexto(f, v, d) {
+  if (!lleno(v)) return null;
+  switch (f.type) {
+    case 'municipio': return MUNICIPIOS[v].nombre;
+    case 'list': return v.filter(lleno).map((it, i) => `${i + 1}. ` + f.cols.map(([k, l]) => it[k] ? `${l}: ${it[k]}` : '').filter(Boolean).join(' · ')).join('\n') || null;
+    case 'latlng': return v.lat || v.lng ? `Latitud ${v.lat || '—'}, longitud ${v.lng || '—'}` : null;
+    case 'estr': return ESTRUCTURAL.filter(([k]) => v[k] && v[k].resp).map(([k, l]) => `${l}: ${v[k].resp}${v[k].nivel ? ' (' + v[k].nivel + ')' : ''}${v[k].obs ? ' · ' + v[k].obs : ''}`).join('\n') || null;
+    case 'noestr': return NO_ESTRUCTURAL.filter(([k]) => v[k] && v[k].nivel).map(([k, l]) => `${l}: ${v[k].nivel}${v[k].obs ? ' · ' + v[k].obs : ''}`).join('\n') || null;
+    case 'grid': { const G = GRIDS[f.grid]; return gridRows(f.grid).filter(([rk]) => lleno(v[rk])).map(([rk, l]) => `${l}: ` + [...G.cols.map(c => v[rk][c.g] ? `${c.label} ${(c.opts.find(o => o[0] === v[rk][c.g]) || [, v[rk][c.g]])[1]}` : ''), ...G.texts.map(([t, tl]) => v[rk][t] ? `${tl}: ${v[rk][t]}` : '')].filter(Boolean).join(' · ')).join('\n') || null; }
+    case 'multi': return [].concat(v).map(x => ((f.opts.find(o => o[0] === x) || [, x])[1])).join(', ') || null;
+    case 'colores': return [['coordinador', 'Coordinador General y suplente'], ...BRIGADAS.map(([k, n]) => [k, nomBrig(n)])].map(([k, l]) => `${l}: ${v[k] || colorDe(d, k) || '—'}`).join('\n');
+    case 'salidas': return SALIDAS_Q.filter(([k]) => lleno(v[k])).map(([k, l]) => `${l}: ` + Object.entries(v[k]).filter(([, x]) => x).map(([s, x]) => s === 'obs' ? x : `${s.replace('s', 'salida ')} ${x === 'si' ? 'sí' : x}`).join(', ')).join('\n') || null;
+    case 'cal': { const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return (S.man ? S.man.meta.cal : []).filter(([a]) => (v[a] || []).length).map(([a, l]) => `${a}. ${l}: ${v[a].slice().sort((x, y) => x - y).map(i => M[i]).join(', ')}`).join('\n') || null; }
+    case 'sel': { const o = (f.opts || []).find(o => (Array.isArray(o) ? o[0] : o) === v); return Array.isArray(o) ? o[1] : v; }
+    case 'num': return fmt(+v) + (f.u ? ' ' + f.u : '');
+    case 'int': return String(v) + (f.u ? ' ' + f.u : '');
+    case 'date': return new Date(v + 'T12:00:00').toLocaleDateString('es-MX', { dateStyle: 'long' });
+    default: return String(v);
+  }
+}
+async function descargarPDF(exp) {
+  try {
+    busy(true, 'Armando el PDF del levantamiento…');
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const d = exp.d; const m = d.municipio; const M = m ? MUNICIPIOS[m] : { color: '#5B6B7F', nombre: 'Municipio sin elegir' };
+    const rgb = hx => [parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)];
+    const W = 215.9, H = 279.4, mg = 15, top = 24, bot = 18;
+    const fotos = await resolvePhotos(exp, true);
+    const avatarData = async p => { if (!p) return null; const u = p.fotoUrl || p.fotoLocal; if (!u) return null; try { const b = await (await fetch(u)).blob(); return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (e) { return null; } };
+    const pc = perfilDe(exp.creaBy), pu = perfilDe(exp.updBy);
+    const [ac, au] = await Promise.all([avatarData(pc), avatarData(pu)]);
+    // portada
+    doc.setFillColor(...rgb(M.color)); doc.rect(0, 0, W, 70, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('APLICACIÓN OPERATIVA CARE · GENERADOR DE PIPC', mg, 16);
+    doc.setFontSize(20); doc.text(doc.splitTextToSize('LEVANTAMIENTO DE INFORMACIÓN DE CAMPO PARA INTEGRAR PIPC', W - 2 * mg - 30), mg, 30);
+    doc.setFillColor(255, 255, 255); doc.roundedRect(W - mg - 26, 22, 26, 16, 3, 3, 'F'); doc.setTextColor(...rgb(M.color)); doc.setFontSize(16); doc.text(m || '—', W - mg - 13, 33, { align: 'center' });
+    doc.setTextColor(255, 255, 255); doc.setFontSize(11); doc.setFont('helvetica', 'normal'); doc.text(`${M.nombre}  ·  ${exp.folio || 'Sin folio'}`, mg, 60);
+    doc.setTextColor(25, 32, 44); let y = 88;
+    const kv = (k, v) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(100, 110, 125); doc.text(k.toUpperCase(), mg, y); doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.setTextColor(25, 32, 44); const t = doc.splitTextToSize(v || 'Sin dato', W - 2 * mg); doc.text(t, mg, y + 6); y += 8 + t.length * 6; };
+    kv('Nombre del local', d.nombre_comercial); kv('Proyecto o cliente', d.proyecto); kv('Municipio', M.nombre);
+    kv('Fecha', d.fecha ? new Date(d.fecha + 'T12:00:00').toLocaleDateString('es-MX', { dateStyle: 'long' }) : '');
+    kv('Coordenadas del levantamiento', exp.gps ? `${exp.gps.lat}, ${exp.gps.lng}` : (d.coords && d.coords.lat ? `${d.coords.lat}, ${d.coords.lng} (capturadas)` : ''));
+    y += 4;
+    for (const [t, p, a, f] of [['Creado por', pc, ac, exp.crea], ['Actualizado por', pu, au, exp.upd]]) {
+      if (a) { try { doc.addImage(a, 'JPEG', mg, y, 18, 18); } catch (e) { } } else { doc.setFillColor(225, 230, 238); doc.rect(mg, y, 18, 18, 'F'); }
+      doc.setFontSize(9); doc.setTextColor(100, 110, 125); doc.text(t.toUpperCase(), mg + 22, y + 5);
+      doc.setFontSize(12); doc.setTextColor(25, 32, 44); doc.text((p && p.nombre) || 'Sin perfil', mg + 22, y + 11);
+      doc.setFontSize(9); doc.setTextColor(100, 110, 125); doc.text(`${(p && p.cargo) || ''}  ·  ${fdate(f)}`, mg + 22, y + 16); y += 24;
+    }
+    // cuerpo
+    const header = () => {
+      doc.setFillColor(...rgb(M.color)); doc.rect(0, 0, W, 4, 'F');
+      doc.setFontSize(8); doc.setTextColor(80, 90, 105); doc.setFont('helvetica', 'normal');
+      doc.text(`${d.proyecto || d.nombre_comercial || 'Expediente PIPC'}  ·  ${exp.folio || ''}`, mg, 11);
+      doc.setFillColor(...rgb(M.color)); doc.roundedRect(W - mg - 12, 7, 12, 6, 1.5, 1.5, 'F'); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.text(m || '—', W - mg - 6, 11.2, { align: 'center' });
+    };
+    doc.addPage(); y = top;
+    const ensure = need => { if (y + need > H - bot) { doc.addPage(); y = top; } };
+    const flush = rows => {
+      if (!rows.length) return;
+      doc.autoTable({ startY: y, margin: { left: mg, right: mg, top, bottom: bot }, head: [['Campo', 'Respuesta']], body: rows.map(r => [r[0], r[1] === null ? 'Sin dato' : r[1]]),
+        styles: { fontSize: 9, cellPadding: 2, valign: 'top', lineColor: [215, 221, 230], lineWidth: 0.2 }, headStyles: { fillColor: rgb(M.color), textColor: 255 }, columnStyles: { 0: { cellWidth: 62, fontStyle: 'bold' } },
+        didParseCell: c => { if (c.section === 'body' && c.column.index === 1 && c.cell.raw === 'Sin dato') { c.cell.styles.textColor = [150, 155, 165]; c.cell.styles.fontStyle = 'italic'; } } });
+      y = doc.lastAutoTable.finalY + 4; rows.length = 0;
+    };
+    const fotosBlock = (label, arr) => {
+      const cw = (W - 2 * mg - 6) / 2;
+      for (let i = 0; i < arr.length; i += 2) {
+        const pair = arr.slice(i, i + 2);
+        const hs = pair.map(p => Math.min(cw * p.h / p.w, 80)); const rh = Math.max(...hs) + 8;
+        ensure(rh + (i === 0 ? 6 : 0));
+        if (i === 0) { doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(25, 32, 44); doc.text(label, mg, y + 3); y += 6; }
+        pair.forEach((p, j) => {
+          const w = Math.min(cw, hs[j] * p.w / p.h); const x = mg + j * (cw + 6) + (cw - w) / 2;
+          try { doc.addImage(p.dataUrl, 'JPEG', x, y, w, hs[j]); } catch (e) { }
+          doc.setFontSize(8); doc.setFont('helvetica', 'italic'); doc.setTextColor(90, 100, 115);
+          doc.text(doc.splitTextToSize(p.caption || `${label} ${i + j + 1}`, cw), mg + j * (cw + 6) + cw / 2, y + hs[j] + 4, { align: 'center' });
+        });
+        y += rh;
+      }
+      y += 2;
+    };
+    for (const [si, s] of STEPS.entries()) {
+      ensure(14);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...rgb(M.color)); doc.text(`Paso ${si + 1}. ${s.t}`, mg, y + 4); y += 8;
+      const rows = [];
+      if (si === 0) rows.push(['Folio', exp.folio || null], ['Creado por', `${(pc && pc.nombre) || 'Sin perfil'} · ${fdate(exp.crea)}`], ['Actualizado por', `${(pu && pu.nombre) || 'Sin perfil'} · ${fdate(exp.upd)}`], ['Ubicación del levantamiento (GPS)', exp.gps ? `${exp.gps.lat}, ${exp.gps.lng}` : null]);
+      for (const f of s.f) {
+        if (f.type === 'info' || f.type === 'tabla') continue;
+        if (f.type === 'photos') { const arr = fotos[f.k] || []; if (arr.length) { flush(rows); fotosBlock(f.l, arr); } else rows.push([f.l, null]); continue; }
+        if (f.type === 'logo') { rows.push([f.l, d.logo ? 'Cargado' : null]); continue; }
+        if (f.type === 'nom002') { const r = nom002(d); rows.push(['Grado de riesgo de incendio (cálculo)', r.calculado ? r.calculado.toUpperCase() + (d.riesgo_incendio_confirmado ? ` · confirmado por el asesor: ${d.riesgo_incendio_confirmado.toUpperCase()}` : '') : null]); continue; }
+        if (f.type === 'grid') { rows.push([GRIDS[f.grid].titulo, valorTexto(f, d['g_' + f.grid] || {}, d)]); continue; }
+        if (f.type === 'salidas') { rows.push([f.l, valorTexto(f, d.salidas_grid || {}, d)]); continue; }
+        if (f.k === 'brigadistas') { rows.push([f.l, (d.brigadistas || []).filter(lleno).map((b, i) => `${i + 1}. ${b.nombre || ''} · ${b.cargo || ''} · Tel. ${b.telefono || '—'}`).join('\n') || null]); continue; }
+        rows.push([f.l, valorTexto(f, d[f.k], d)]);
+      }
+      if (si === 1) { const ti = turnosInfo(d); rows.push(['Total de trabajadores (calculado)', ti.trab === null ? null : String(ti.trab)], ['Aforo máximo esperado por día (calculado)', aforo(d) === null ? null : String(aforo(d))]); }
+      flush(rows);
+    }
+    // pie en todas las páginas
+    const n = doc.getNumberOfPages(); const gen = new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' });
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); if (i > 1) header();
+      doc.setDrawColor(215, 221, 230); doc.line(mg, H - 13, W - mg, H - 13);
+      doc.setFontSize(7.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 110, 125);
+      doc.text('CARE · Paseo de Aragón Mz 9 Lt 6 SM 316 · Cancún, Quintana Roo 77535', mg, H - 9);
+      doc.text(`Generado: ${gen}`, mg, H - 5.5);
+      doc.text(`Página ${i} de ${n}`, W - mg, H - 9, { align: 'right' });
+    }
+    const archivo = `LEVANTAMIENTO_${m || 'SM'}_${safeName(d.nombre_comercial)}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    const blob = doc.output('blob');
+    busy(false);
+    await saveFile(archivo, blob);
+    return blob;
+  } catch (e) { busy(false); toast('No se pudo armar el PDF: ' + (e.message || e), 'err'); console.error(e); }
+}
+
+/* ---------------------------------------------------------------- arranque */
+async function boot() {
+  try { S.man = await (await fetch('manifest.json')).json(); } catch (e) { toast('No se pudo cargar el mapa de las plantillas.', 'err'); }
+  const all = (await IDB.all('kv')) || [];
+  for (const v of all) if (v && v.id && v.d) S.exps[v.id] = v;
+  await loadPerfil(); await perfilFotoLocal();
+  rerender();
+  initCloud().then(() => { uploadPending(); if (S.perfil && S.db && S.uid !== 'local' && !S.perfiles[S.uid]) vistaPerfilSync(); });
+}
+async function vistaPerfilSync() { try { const c = Object.assign({}, S.perfil); delete c.fotoLocal; delete c.firmaLocal; await S.db.doc('perfiles/' + S.uid).set(c); } catch (e) { } }
+boot();
+</script>
+
+</body></html>
