@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jwj5pjT0+Pb0gUP51fCZEznsyQBaQraM4dJ0SkbykAk=' 'sha256-zh9KCbtkI4uVDXLLRfpvG/feo80dWADNEPIXtmLhPHI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="APP CARE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="lib/supabase.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>APP CARE</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jwj5pjT0+Pb0gUP51fCZEznsyQBaQraM4dJ0SkbykAk=' 'sha256-Vu2ocyzmoDG7Hq25VpbITVlUnF7aLrzgm3ofbnB6xNQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="APP CARE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="lib/supabase.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>APP CARE</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#00804A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -618,7 +618,7 @@ function navItems() {
   return n;
 }
 function go(view, sub, arg, desdeHist) {
-  S.view = view; S.sub = sub || null; S.arg = arg ?? null; S.editing = false; S.fotos = []; S.danos = []; S.ubicar = null;
+  S.view = view; S.sub = sub || null; S.arg = arg ?? null; S.editing = false; S.fotos = []; S.danos = []; S.ubicar = null; S.ia = null;
   if (!desdeHist) try { history.pushState({ v: view, s: S.sub, a: S.arg }, ''); } catch (e) { }
   render(); window.scrollTo(0, 0);
   logEvent('vista', view + (sub ? '/' + sub : ''));
@@ -2040,7 +2040,7 @@ function vActoForm() {
   <div id="hz-rows">${filaHz()}</div><div class="btns"><button type="button" class="btn ghost sm" data-a="hz-mas">Agregar hallazgo</button></div>
   <h2>Dictamen</h2><label class="fld" for="a-dict"><span>Dictamen rápido: qué es lo más grave y qué hacer primero (2 a 3 frases)</span><textarea id="a-dict" rows="3"></textarea></label>
   <label class="fld" for="a-rec"><span>Recomendaciones generales (una por línea, opcional)</span><textarea id="a-rec" rows="2"></textarea></label>
-  <p class="err" id="a-err"></p><div class="btns"><button class="btn">Guardar análisis</button></div></form>`;
+  <div id="ia-ok"></div><p class="err" id="a-err"></p><div class="btns"><button class="btn" id="a-guardar">Guardar análisis</button></div></form>`;
 }
 // Los datos por foto viven en S.fotos[k] para que sobrevivan al quitar o agregar fotos.
 document.addEventListener('input', e => {
@@ -2051,16 +2051,26 @@ document.addEventListener('input', e => {
 const _drawThumbs = drawThumbs;
 drawThumbs = function () { _drawThumbs(); hzRefresh(); };
 async function iaBoton() {
-  const box = $('#ia-box'); if (!box || Store.mode !== 'nube') return;
+  const box = $('#ia-box'); if (!box) return;
+  if (Store.mode === 'servidor') { box.innerHTML = '<button type="button" class="btn sm" data-a="acto-ia">Analizar fotos con IA</button>'; return; }
+  if (Store.mode !== 'nube') return;
   const sample = await claude.use('sample'); if (!sample) return;
   const lim = await sample.limits().catch(() => null); if (!lim || !lim.images) return;
   if (!$('#ia-box')) return;
   box.innerHTML = '<button type="button" class="btn ghost sm" data-a="acto-ia">Analizar fotos con IA</button>';
 }
+// Revisión y aprobación: lo que propone la IA no se guarda hasta que quien firma lo revisa y aprueba.
+function iaAprobacion() {
+  const box = $('#ia-ok'); if (!box || !S.ia) return;
+  box.innerHTML = `<div class="note"><b>Revisión y aprobación</b><p>Este análisis lo propuso la IA (${esc(S.ia.propuestos)} hallazgos). Revisa cada hallazgo, su ubicación en la foto, su nivel de riesgo y su acción; corrige o quita lo que no corresponda.</p>
+  <label class="chk"><input type="checkbox" id="ia-aprueba"> Revisé los hallazgos propuestos por la IA y apruebo este análisis como ${esc(ROLES[S.user.rol])}.</label></div>`;
+  $('#a-guardar').textContent = 'Aprobar y guardar';
+}
 async function actoIA() {
   if (!S.fotos.length) { toast('Primero agrega al menos una foto.'); return; }
-  const sample = await claude.use('sample'), msg = $('#ia-msg'); if (!sample) return;
-  msg.textContent = 'Analizando las fotos…';
+  const msg = $('#ia-msg'), srv = Store.mode === 'servidor', sample = srv ? null : await claude.use('sample'); if (!srv && !sample) return;
+  const btn = $('[data-a=acto-ia]'); if (btn) btn.disabled = true;
+  msg.textContent = 'Analizando las fotos con IA, puede tardar hasta un minuto…';
   const prompt = `Eres el inspector de "CARE Análisis de seguridad" (CARE Cancún, México). Analiza ${S.fotos.length} foto(s) de un centro de trabajo, en el orden recibido (foto 1, 2…).
 Recorre cada foto por zonas: piso y pasillos; altura; equipos y máquinas; energía; materiales; personas (EPP, posturas, cercanía a peligros); emergencia (extintores, rutas, señalización).
 Reglas: 1) Solo lo que se ve: evid "Observado" (visible) o "Inferido" (inevitable por la tarea u objeto visible). Lo que no se puede confirmar va en "verificar" de esa foto, nunca como hallazgo. 2) Actos inseguros solo si una persona visible los comete. 3) Usa "accidente" o "incidente"; prohibido "casi accidente". 4) Español latino neutro, tono técnico.
@@ -2071,7 +2081,12 @@ nom: elige SOLO códigos de esta lista: ${Object.keys(NOMS).join(', ')}. osha: d
 x, y: ubicación aproximada del hallazgo en su foto, de 0 a 1 desde la esquina superior izquierda; null si no puedes ubicarlo con certeza razonable.
 Responde SOLO con JSON: {"dictamen":"2-3 frases: qué es lo más grave y qué hacer primero","fotos":[{"titulo":"nombre corto del área","desc":"qué se observa, 1-2 frases","peligros":[números],"otros":"texto","verificar":["..."]}],"hallazgos":[{"foto":número de foto,"x":0.5,"y":0.5,"desc":"...","tipo":"Condición insegura"|"Acto inseguro"|"Agente físico/químico","evid":"Observado"|"Inferido","peligro":número,"riesgo":"cómo puede convertirse en accidente","dano":"lesión posible","puestos":"puestos expuestos","F":"A".."E","S":"I".."IV","accion":"...","jerarquia":"...","nom":["NOM-..."],"osha":[]}],"recomendaciones":["..."]}`;
   try {
-    const r = await sample.json(prompt, { images: S.fotos.map(f => dataUrlBlob(f.d)), modelTier: 'default' });
+    let r;
+    if (srv) {
+      const { data, error } = await Srv.sb.functions.invoke('analizar-fotos', { body: { fotos: S.fotos.map(f => f.d) } });
+      if (error) { let t = ''; try { t = (await error.context.json()).error; } catch (e2) { } throw { msg: t || 'No se pudo conectar con la IA. Revisa tu señal e intenta de nuevo.' }; }
+      r = data;
+    } else r = await sample.json(prompt, { images: S.fotos.map(f => dataUrlBlob(f.d)), modelTier: 'default' });
     (r.fotos || []).slice(0, S.fotos.length).forEach((x, k) => { const f = S.fotos[k]; f.titulo = String(x.titulo || ''); f.desc = String(x.desc || ''); f.otros = String(x.otros || ''); f.pel = (x.peligros || []).map(Number).filter(n => n >= 1 && n <= 12); f.verificar = (x.verificar || []).join('\n'); });
     const num = v => (v === null || v === undefined || v === '' || isNaN(v)) ? null : Math.min(1, Math.max(0, Number(v)));
     const hs = (r.hallazgos || []).filter(h => h && h.desc && T4[h.F] && SEV[h.S]).map(h => ({ ...h, foto: Number(h.foto) >= 1 && Number(h.foto) <= S.fotos.length ? Number(h.foto) - 1 : -1, x: num(h.x), y: num(h.y),
@@ -2080,9 +2095,11 @@ Responde SOLO con JSON: {"dictamen":"2-3 frases: qué es lo más grave y qué ha
     if (hs.length) { $$('.hz').forEach(x => { if (!$('.hz-desc', x).value.trim()) x.remove(); }); $('#hz-rows').insertAdjacentHTML('beforeend', hs.map(filaHz).join('')); }
     if (r.dictamen && !$('#a-dict').value.trim()) $('#a-dict').value = String(r.dictamen);
     if ((r.recomendaciones || []).length && !$('#a-rec').value.trim()) $('#a-rec').value = r.recomendaciones.join('\n');
-    hzRefresh();
-    msg.textContent = hs.length ? `La IA propuso ${hs.length} hallazgos y los marcó sobre las fotos. Revisa cada uno, su ubicación y su nivel antes de guardar: el dictamen es responsabilidad de quien firma.` : 'La IA no encontró hallazgos claros en las fotos.';
-  } catch (e) { msg.textContent = e && e.code === 'not_granted' ? 'No se dio permiso para usar la IA. Captura los hallazgos a mano.' : 'No se pudo analizar ahora. Captura los hallazgos a mano o intenta de nuevo.'; }
+    S.ia = { modelo: String(r.modelo || 'IA'), fecha: new Date().toISOString(), propuestos: hs.length };
+    hzRefresh(); iaAprobacion();
+    msg.textContent = hs.length ? `La IA propuso ${hs.length} hallazgos y los marcó sobre las fotos. Revisa cada uno, corrige lo necesario y apruébalo abajo antes de guardar: el reporte es responsabilidad de quien lo aprueba.` : 'La IA no encontró hallazgos claros en las fotos. Revisa tú el área y captura lo que veas.';
+  } catch (e) { msg.textContent = e && e.msg ? e.msg : e && e.code === 'not_granted' ? 'No se dio permiso para usar la IA. Captura los hallazgos a mano.' : 'No se pudo analizar ahora. Captura los hallazgos a mano o intenta de nuevo.'; }
+  if (btn) btn.disabled = false;
 }
 function vActoDet(id) {
   const a = Store.get('actos', id);
@@ -2091,6 +2108,7 @@ function vActoDet(id) {
   const idx = hs.map((h, i) => i).sort((i, j) => ordenNivel(hs[i], hs[j]));
   return `<button class="link back" data-a="nav" data-v="actos">← Volver</button><h1>${esc(m.area)}</h1>
   <p class="muted">${esc(proyNombre(a.pid))} · ${fFecha(m.fecha)} ${esc(m.hora)} · contratista ${esc(m.contratista)} (${esc(m.supervisor)}) · elaboró ${esc(m.elaboro)}</p>
+  ${a.ia ? `<p class="note">Hallazgos propuestos por IA, revisados y aprobados por ${esc(nombreDe(a.ia.aprobadoPor))} el ${fHora(a.ia.aprobado)}.</p>` : ''}
   <section class="card"><div class="row-h"><h2>Dictamen rápido</h2>${nivPill(nivelGlobal(hs))}</div>
   <div class="tw"><table><thead><tr>${NIVELES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody><tr>${NIVELES.map(n => `<td class="tnum">${hs.filter(h => h.nivel === n).length}</td>`).join('')}</tr></tbody></table></div>
   ${a.dictamen ? `<p>${esc(a.dictamen)}</p>` : ''}
@@ -2143,6 +2161,7 @@ F.acto = async () => {
     responsable: $('.hz-resp', r).value.trim(), accion: $('.hz-acc', r).value.trim(), nom: $$('.hz-nom', r).filter(c => c.checked).map(c => c.value),
     osha: $('.hz-osha', r).value.split(';').map(s => s.trim()).filter(Boolean), detener: $('.hz-det', r).checked })).filter(h => h.desc || h.accion);
   if (!hs.length) { err.textContent = 'Agrega al menos un hallazgo con su descripción y su acción.'; return; }
+  if (S.ia && !($('#ia-aprueba') || {}).checked) { err.textContent = 'Revisa los hallazgos propuestos por la IA y marca la casilla de aprobación antes de guardar.'; return; }
   const nums = numerar(hs);
   const mala = hs.findIndex(h => !h.desc || !h.accion); if (mala >= 0) { err.textContent = 'Al hallazgo ' + nums[mala] + ' le falta la descripción o la acción correctiva.'; return; }
   hs.forEach(h => { h.nivel = nivelR(h.F, h.S); h.compromiso = addDays(meta.fecha, PLAZO[h.nivel]); h.estatus = 'Abierto'; });
@@ -2151,7 +2170,9 @@ F.acto = async () => {
   hs.forEach(h => { if (h.foto >= 0 && !info[h.foto].peligros.includes(h.peligro)) info[h.foto].peligros.push(h.peligro); });
   const pels = [...new Set([...info.flatMap(f => f.peligros), ...hs.map(h => h.peligro)])].sort((a, b) => a - b);
   const fotos = await guardarFotos(), id = nid();
-  await Store.set('actos', id, { pid: $('#a-pid').value, meta, fotos, fotosInfo: info, peligros: pels, hallazgos: hs, dictamen: v('a-dict'), recomendaciones: lineas($('#a-rec').value), by: S.user.id, created: new Date().toISOString() });
+  await Store.set('actos', id, { pid: $('#a-pid').value, meta, fotos, fotosInfo: info, peligros: pels, hallazgos: hs, dictamen: v('a-dict'), recomendaciones: lineas($('#a-rec').value), by: S.user.id, created: new Date().toISOString(),
+    ...(S.ia ? { ia: { ...S.ia, aprobadoPor: S.user.id, aprobado: new Date().toISOString() } } : {}) });
+  S.ia = null;
   await logEvent('actos', proyNombre($('#a-pid').value) + ' ' + meta.area);
   toast('Análisis guardado.'); go('actos', 'ver', id);
 };
@@ -2266,7 +2287,8 @@ async function pdfActo(id) {
   ['El análisis se basa exclusivamente en la evidencia visible en las fotografías. Las condiciones no observables se listan como verificación en campo requerida.',
     'Este reporte apoya los recorridos de verificación de la Comisión de Seguridad e Higiene (NOM-019-STPS-2011) y el diagnóstico de seguridad y salud en el trabajo (NOM-030-STPS-2009). No los sustituye.',
     'La normatividad mexicana citada es de cumplimiento obligatorio. Las referencias OSHA (29 CFR) son buenas prácticas complementarias y no son exigibles por la autoridad mexicana, salvo que la empresa las adopte como estándar corporativo.',
-    'Vigencia normativa verificada al 14/10/2026. Fuente: Tabla de referencia CARE (DOF / PLATIICA).'].forEach(t => vin(t));
+    'Vigencia normativa verificada al 14/10/2026. Fuente: Tabla de referencia CARE (DOF / PLATIICA).',
+    ...(a.ia ? ['Hallazgos propuestos por análisis de imágenes con inteligencia artificial, revisados y aprobados por ' + nombreDe(a.ia.aprobadoPor) + ' el ' + fHora(a.ia.aprobado) + '.'] : [])].forEach(t => vin(t));
   // Encabezado y pie en todas las hojas
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
