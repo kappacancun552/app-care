@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jwj5pjT0+Pb0gUP51fCZEznsyQBaQraM4dJ0SkbykAk=' 'sha256-yo3B4wqGnAFc+jSxr0mDfTVUOYwdbH5Rb9IUUna0eW0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="APP CARE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="lib/supabase.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>APP CARE</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Jwj5pjT0+Pb0gUP51fCZEznsyQBaQraM4dJ0SkbykAk=' 'sha256-zh9KCbtkI4uVDXLLRfpvG/feo80dWADNEPIXtmLhPHI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="APP CARE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="lib/supabase.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>APP CARE</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#00804A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -532,10 +532,10 @@ const ROLES = {
 };
 const PERMS = {
   'fuerza.capturar': 'Capturar fuerza de trabajo e incidentes', 'fuerza.ver': 'Ver fuerza de trabajo de todos los proyectos',
-  'campo.capturar': 'Enviar reporte de campo', 'revision.materiales': 'Revisión de materiales (FOR-47)', 'revision.mecanica': 'Revisión mecánica y externa (FOR-46)',
+  'revision.materiales': 'Revisión de materiales (FOR-47)', 'revision.mecanica': 'Revisión mecánica y externa (FOR-46)',
   'revision.ver': 'Ver revisiones de ambulancia', 'revision.validar': 'Validar o rechazar revisiones', 'actividad.ver': 'Ver uso de la plataforma',
   admin: 'Administrar usuarios, proyectos y unidades',
-  actos: 'Actos y condiciones inseguras', examenes: 'Exámenes médicos', inventario: 'Inventario', 'inventario.general': 'Inventario general',
+  actos: 'Análisis de seguridad (actos y condiciones inseguras)', examenes: 'Exámenes médicos', inventario: 'Inventario', 'inventario.general': 'Inventario general',
   biblioteca: 'Biblioteca', pipc: 'Protección Civil (PIPC)', evaluacion: 'Evaluación en campo'
 };
 const ROLE_PERMS = {
@@ -543,7 +543,7 @@ const ROLE_PERMS = {
   coord_ops: ['fuerza.ver', 'revision.ver', 'revision.validar', 'actividad.ver', 'examenes', 'inventario.general', 'biblioteca', 'evaluacion'],
   sup_op: ['fuerza.ver', 'revision.ver', 'revision.validar', 'examenes', 'inventario.general', 'biblioteca', 'evaluacion'],
   coord_seg: ['fuerza.capturar', 'actos', 'examenes', 'inventario', 'biblioteca', 'evaluacion'],
-  sup_campo: ['campo.capturar', 'biblioteca'],
+  sup_campo: ['biblioteca'],
   paramedico: ['revision.materiales', 'examenes', 'inventario', 'biblioteca'],
   operador: ['revision.mecanica', 'examenes', 'inventario', 'biblioteca']
 };
@@ -602,11 +602,10 @@ async function logEvent(a, d) {
 function navItems() {
   const n = [['inicio', 'Inicio']];
   if (can('fuerza.capturar') || can('fuerza.ver')) n.push(['fuerza', 'Fuerza de trabajo']);
-  if (can('campo.capturar')) n.push(['campo', 'Reporte de campo']);
   if (can('revision.materiales') || can('revision.mecanica') || can('revision.ver')) n.push(['revisiones', 'Ambulancias']);
   if (can('visita')) n.push(['visitas', 'Supervisión de obra']);
   if (can('actividad.ver')) n.push(['actividad', 'Uso de la plataforma']);
-  if (can('actos')) n.push(['actos', 'Actos inseguros']);
+  if (can('actos')) n.push(['actos', 'Análisis de seguridad']);
   if (can('examenes')) n.push(['examenes', 'Exámenes médicos']);
   if (can('inventario') || can('inventario.general')) n.push(['inventario', 'Inventario']);
   if (can('requisicion') || can('requisicion.ver')) n.push(['requis', 'Requisiciones']);
@@ -660,7 +659,6 @@ function view() {
   const v = S.view;
   if (v === 'inicio') return vInicio();
   if (v === 'fuerza') return vFuerza();
-  if (v === 'campo') return vCampo();
   if (v === 'revisiones') return vRevisiones();
   if (v === 'actividad') return vActividad();
   if (v === 'admin') return vAdmin();
@@ -792,7 +790,7 @@ function vInicio() {
   const r = S.user.rol;
   if (TODOS.includes(r)) return vPanelGeneral();
   if (r === 'coord_seg') return vPanelCoord();
-  if (r === 'sup_campo') return vPanelCampo();
+  if (r === 'sup_campo') return vActos();
   return vPanelAmbulancia();
 }
 function diasDe(pid) { return Store.list('days').filter(d => d.pid === pid); }
@@ -816,19 +814,13 @@ function vPanelCoord() {
   if (!ps.length) return `<h1>Inicio</h1>` + empty('Aún no tienes proyectos asignados. Pide al administrador que te asigne uno.');
   return `<h1>Mis proyectos</h1><p class="muted">${esc(Calc.etiqueta(per))}</p>` + ps.map(p => {
     const days = diasDe(p.id), s = Calc.stats(days, per, t), d = days.find(x => x.date === t);
-    const aportes = Store.list('campo').filter(c => c.pid === p.id && c.date === t);
+    const ab = Store.list('actos').filter(a => a.pid === p.id).flatMap(a => (a.hallazgos || []).filter(h => h.estatus !== 'Cerrado')), venc = ab.filter(h => h.compromiso < t).length;
     return `<section class="card"><div class="row-h"><h2>${esc(p.nombre)}</h2>${d ? pill('Hoy capturado', 'ok') : pill('Falta capturar hoy', 'warn')}</div>
     <div class="kpis sm">${kpi('Avance de captura', fmt(s.avance) + ' %', s.captured + ' de ' + s.diasTranscurridos + ' días')}${kpi('Horas hombre', fmt(s.hh))}${kpi('Índice de frecuencia', fmt(s.IF, 2))}${kpi('Riesgo Bird', s.level)}</div>
-    ${aportes.length ? `<p class="note">${aportes.length} reporte(s) de campo hoy · ${fmt(aportes.reduce((a, c) => a + (c.trabajadores || 0), 0))} trabajadores reportados</p>` : ''}
+    ${ab.length ? `<p class="note${venc ? ' bad' : ''}">Análisis de seguridad: ${ab.length} hallazgo(s) abierto(s)${venc ? ', ' + venc + ' vencido(s)' : ''}. <button class="link" data-a="nav" data-v="actos">Ver</button></p>` : ''}
     <div class="btns"><button class="btn" data-a="capturar" data-id="${esc(p.id)}" data-d="${esc(t)}">${d ? 'Editar captura de hoy' : 'Capturar el día de hoy'}</button>
     <button class="btn ghost" data-a="ver-proy" data-id="${esc(p.id)}">Reporte quincenal</button></div></section>`;
   }).join('');
-}
-function vPanelCampo() {
-  const t = hoy(), mios = Store.list('campo').filter(c => c.by === S.user.id).sort((a, b) => (b.saved || '').localeCompare(a.saved || ''));
-  return `<h1>Reporte de campo</h1><p class="muted">Lo que envíes se suma al reporte del Coordinador de Seguridad de tu proyecto.</p>
-  <div class="btns"><button class="btn" data-a="nav" data-v="campo">Nuevo reporte de hoy</button></div>
-  <section class="card"><h2>Mis últimos reportes</h2>${mios.length ? listaCampo(mios.slice(0, 10)) : empty('Aún no envías reportes.')}</section>`;
 }
 function vPanelAmbulancia() {
   const t = hoy(), tipo = S.user.rol === 'paramedico' ? 'materiales' : 'mecanica', us = misUnidades();
@@ -863,7 +855,7 @@ function vFuerza() {
   const p = Store.get('projects', S.pid), days = diasDe(S.pid), s = Calc.stats(days, S.periodo, t);
   const r = Calc.rango(S.periodo);
   const enPer = days.filter(d => d.date >= r.desde && d.date <= r.hasta).sort((a, b) => a.date.localeCompare(b.date));
-  const campo = Store.list('campo').filter(c => c.pid === S.pid && c.date >= r.desde && c.date <= r.hasta);
+  const ans = analisisPeriodo(S.pid, r);
   const meses = []; for (let i = 0; i < 6; i++) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); meses.push(d.toLocaleDateString('en-CA').slice(0, 7)); }
   const opts = []; meses.forEach(mk => ['Q2', 'Q1', 'M'].forEach(pt => { const pp = { mk, parte: pt }; if (Calc.rango(pp).desde <= t) opts.push([mk + '|' + pt, Calc.etiqueta(pp)]); }));
   const capt = can('fuerza.capturar');
@@ -878,7 +870,11 @@ function vFuerza() {
   <section class="card"><h2>Detalle diario</h2>${enPer.length ? `<div class="tw"><table><thead><tr><th>Fecha</th><th>Trab.</th><th>Jornada</th><th>HH</th><th>Reunión</th><th>Exám.</th><th>Notif.</th><th>Perm.</th><th>Accid.</th><th>Capturó</th>${capt ? '<th></th>' : ''}</tr></thead><tbody>
   ${enPer.map(d => { const c = Calc.dayCalc(d); return `<tr><td>${fFecha(d.date)}</td><td class="tnum">${d.off ? 'No laboral' : fmt(d.workers)}</td><td class="tnum">${fmt(c.h, 1)} h</td><td class="tnum">${fmt(c.hh, 1)}</td><td class="tnum">${fmt(d.meet)}</td><td class="tnum">${fmt(d.exams)}</td><td class="tnum">${fmt(d.notifs)}</td><td class="tnum">${fmt(d.permits)}</td><td class="tnum">${(d.minor || 0) + (d.inc || 0) + (d.dead || 0) ? pill(fmt((d.minor || 0) + (d.inc || 0) + (d.dead || 0)), 'bad') : '0'}</td><td><small>${esc(nombreDe(d.by))}</small></td>${capt ? `<td><button class="link" data-a="capturar" data-id="${S.pid}" data-d="${esc(d.date)}">Editar</button></td>` : ''}</tr>`; }).join('')}
   </tbody></table></div>` : empty('No hay días capturados en este periodo.')}</section>
-  <section class="card"><h2>Reportes del Supervisor de Campo</h2>${campo.length ? listaCampo(campo) : empty('Sin reportes de campo en el periodo.')}</section>`;
+  <section class="card"><h2>Análisis de seguridad del periodo</h2><p class="muted">Los del Coordinador de Seguridad y del Supervisor de Campo se integran al reporte quincenal.</p>${ans.length ? `<ul class="list">${ans.map(a => { const hs = a.hallazgos || [], ab = hs.filter(h => h.estatus !== 'Cerrado').length; return `<li class="clk" data-a="acto-ver" data-id="${esc(a.id)}"><div><b>${fFecha(a.meta.fecha)} · ${esc(a.meta.area)}</b><small>${esc(a.meta.contratista)} · ${esc(nombreDe(a.by))} · ${hs.length} hallazgos, ${ab} abiertos</small></div><div class="right">${nivPill(nivelGlobal(hs))}</div></li>`; }).join('')}</ul>` : empty('Sin análisis de seguridad en el periodo.')}</section>`;
+}
+// Análisis de seguridad de una obra dentro de un periodo (por fecha del evento).
+function analisisPeriodo(pid, r) {
+  return Store.list('actos').filter(a => a.pid === pid && a.meta && a.meta.fecha >= r.desde && a.meta.fecha <= r.hasta).sort((a, b) => a.meta.fecha.localeCompare(b.meta.fecha));
 }
 function tablaIndicadores(s) {
   const rows = [['Accidentes menores', fmt(s.minor)], ['Accidentes incapacitantes', fmt(s.inc)], ['Muertes', fmt(s.dead)], ['Total de accidentes', fmt(s.total)], ['Días perdidos', fmt(s.lost)],
@@ -895,8 +891,6 @@ function vCaptura() {
   S.editing = true;
   const pid = S.pid, date = S.arg || hoy(), p = Store.get('projects', pid);
   const d = Store.get('days', pid + '__' + date) || {};
-  const aportes = Store.list('campo').filter(c => c.pid === pid && c.date === date);
-  const suma = aportes.reduce((a, c) => a + (c.trabajadores || 0), 0);
   const fer = Calc.feriado(date), dom = new Date(date + 'T12:00:00').getDay() === 0;
   return `<button class="link back" data-a="nav" data-v="fuerza">← Volver</button>
   <h1>Captura diaria</h1><p class="muted">${esc(p.nombre)}</p>
@@ -904,7 +898,6 @@ function vCaptura() {
     <div class="grid2">${inp('f-date', 'Fecha', date, 'date', `max="${hoy()}" data-ch="fecha"`)}
     <label class="chk"><input type="checkbox" id="f-off" ${d.off ? 'checked' : ''} data-ch="off"> No se trabajó este día</label></div>
     ${dom || fer ? `<p class="note">${[dom ? 'Domingo' : '', fer].filter(Boolean).join(' · ')}: si no se trabajó, marca la casilla.</p>` : ''}
-    ${aportes.length ? `<div class="note">El Supervisor de Campo reportó <b>${fmt(suma)}</b> trabajadores este día (${aportes.map(a => esc(a.contratista)).join(', ')}). <button type="button" class="link" data-a="usar-campo" data-n="${esc(suma)}">Usar esta cifra</button></div>` : ''}
     <div id="capform" ${d.off ? 'hidden' : ''}>
       <h3>Jornada</h3><div class="grid3">${inp('f-start', 'Entrada', d.start || '07:00', 'time')}${inp('f-end', 'Salida', d.end || '17:00', 'time')}${inp('f-brk', 'Descanso no pagado (min)', d.brk ?? 60, 'number', 'min="0" inputmode="numeric"')}</div>
       <h3>Personal y capacitación</h3><div class="grid3">${NUMS.slice(0, 5).map(([k, l, h]) => inp('f-' + k, l, d[k] ?? (['workers', 'meet'].includes(k) ? '' : 0), 'number', `min="0" inputmode="numeric" placeholder="${esc(h)}"`)).join('')}</div>
@@ -929,26 +922,6 @@ function liveCalc() {
   const el = $('#live'); if (!el) return;
   const r = leerDia(), c = Calc.dayCalc(r);
   el.textContent = r.off ? '' : `Jornada de ${fmt(c.h, 1)} h · ${fmt(c.hh, 1)} horas hombre · ${fmt(c.tMeet + c.tInd + c.tAdd, 2)} HH de capacitación`;
-}
-
-/* ---------- Reporte de campo ---------- */
-function listaCampo(arr) {
-  return `<ul class="list">${arr.sort((a, b) => b.date.localeCompare(a.date)).map(c => `<li><div><b>${fFecha(c.date)} · ${esc(c.contratista || 'Sin contratista')}</b><small>${esc(proyNombre(c.pid))} · ${fmt(c.trabajadores)} trabajadores · ${esc(nombreDe(c.by))}</small>
-  ${c.actividades ? `<p>${esc(c.actividades)}</p>` : ''}${c.hallazgos ? `<p class="bad-t">Hallazgos: ${esc(c.hallazgos)}</p>` : ''}</div>${(c.fotos || []).length ? `<button class="link" data-a="ver-fotos" data-ids="${esc((c.fotos || []).join(','))}">${c.fotos.length} foto(s)</button>` : ''}</li>`).join('')}</ul><div id="fotos-view"></div>`;
-}
-function vCampo() {
-  S.editing = true;
-  const ps = misProyectos();
-  if (!ps.length) return `<h1>Reporte de campo</h1>` + empty('No tienes proyectos asignados.');
-  return `<h1>Reporte de campo</h1><p class="muted">Se integra al reporte del Coordinador de Seguridad del proyecto.</p>
-  <form class="card" data-f="campo" novalidate>
-    <div class="grid2">${sel('c-pid', 'Proyecto', ps.map(p => [p.id, p.nombre]), ps[0].id)}${inp('c-date', 'Fecha', hoy(), 'date', `max="${hoy()}"`)}</div>
-    <div class="grid2">${inp('c-contratista', 'Empresa contratista', '', 'text', 'required')}${inp('c-trab', 'Trabajadores del contratista en obra', '', 'number', 'min="0" inputmode="numeric" required')}</div>
-    <label class="fld" for="c-act"><span>Actividades del día</span><textarea id="c-act" rows="2"></textarea></label>
-    <label class="fld" for="c-hall"><span>Hallazgos, actos o condiciones inseguras observadas</span><textarea id="c-hall" rows="3"></textarea></label>
-    ${fotoInput()}
-    <div class="btns"><button class="btn">Enviar reporte</button></div>
-  </form>`;
 }
 
 /* ---------- Revisiones de ambulancia ---------- */
@@ -1092,7 +1065,7 @@ function actividadDe(uidU, dias) {
 function vActividad() {
   if (S.sub === 'user') {
     const u = Store.get('users', S.arg), a = actividadDe(S.arg, 30);
-    const nom = { login: 'Entró', vista: 'Abrió', validar: 'Validó revisión', rechazar: 'Rechazó revisión', captura: 'Capturó día', revision: 'Envió revisión', campo: 'Envió reporte de campo', pdf: 'Descargó PDF', logout: 'Salió' };
+    const nom = { login: 'Entró', vista: 'Abrió', validar: 'Validó revisión', rechazar: 'Rechazó revisión', captura: 'Capturó día', revision: 'Envió revisión', campo: 'Envió reporte de campo', actos: 'Guardó análisis de seguridad', pdf: 'Descargó PDF', logout: 'Salió' };
     return `<button class="link back" data-a="nav" data-v="actividad">← Volver</button><h1>${esc(u ? u.nombre : '')}</h1><p class="muted">${esc(ROLES[u?.rol] || '')} · últimos 30 días</p>
     <div class="kpis">${kpi('Sesiones', fmt(a.sesiones))}${kpi('Minutos en la app', fmt(a.minutos))}${kpi('Pantallas abiertas', fmt(a.vistas))}${kpi('Validaciones', fmt(a.validaciones))}</div>
     <section class="card"><h2>Bitácora</h2>${a.ev.length ? `<ul class="log">${a.ev.slice(-150).reverse().map(e => `<li><span class="tnum">${fHora(e.t)}</span><b>${esc(nom[e.a] || e.a)}</b> <small>${esc(e.a === 'login' ? '' : e.d)}</small></li>`).join('')}</ul>` : empty('Sin actividad registrada.')}</section>`;
@@ -1238,8 +1211,10 @@ async function pdfFuerza() {
     body: days.map(d => { const c = Calc.dayCalc(d); return [d.date.slice(8) + '/' + d.date.slice(5, 7), d.off ? 'No lab.' : d.workers, fmt(c.h, 1), fmt(c.hh, 1), d.meet, d.ind, d.addN, d.exams, d.notifs, d.permits, d.minor, d.inc, d.dead, d.lost]; }) });
   const inc = days.filter(d => d.incDesc);
   if (inc.length) doc.autoTable({ ...AT, startY: doc.lastAutoTable.finalY + 6, head: [['Fecha', 'Incidentes y accidentes']], body: inc.map(d => [fFecha(d.date), d.incDesc]), columnStyles: { 0: { cellWidth: 28 } } });
-  const campo = Store.list('campo').filter(c => c.pid === S.pid && c.date >= r.desde && c.date <= r.hasta).sort((a, b) => a.date.localeCompare(b.date));
-  if (campo.length) doc.autoTable({ ...AT, startY: doc.lastAutoTable.finalY + 6, head: [['Fecha', 'Supervisor de campo', 'Contratista', 'Trab.', 'Actividades y hallazgos']], body: campo.map(c => [fFecha(c.date), nombreDe(c.by), c.contratista, c.trabajadores, [c.actividades, c.hallazgos ? 'Hallazgos: ' + c.hallazgos : ''].filter(Boolean).join('\n')]) });
+  const ans = analisisPeriodo(S.pid, r);
+  if (ans.length) doc.autoTable({ ...AT, startY: doc.lastAutoTable.finalY + 6, head: [[{ content: 'Análisis de seguridad del periodo (prevención de incidentes y accidentes)', colSpan: 6, styles: { halign: 'left' } }], ['Fecha', 'Elaboró', 'Área y contratista', 'Hallazgos', 'Nivel global', 'Abiertos']],
+    body: ans.map(a => { const hs = a.hallazgos || []; return [fFecha(a.meta.fecha), nombreDe(a.by) + '\n' + (ROLES[(Store.get('users', a.by) || {}).rol] || ''), a.meta.area + '\n' + a.meta.contratista, hs.length, nivelGlobal(hs), hs.filter(h => h.estatus !== 'Cerrado').length]; }),
+    columnStyles: { 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' } } });
   let y = doc.lastAutoTable.finalY + 22; if (y > 255) { doc.addPage(); y = 60; }
   doc.setFontSize(9); doc.setTextColor(40); doc.line(30, y, 90, y); doc.line(125, y, 185, y);
   doc.text('Coordinador de Seguridad', 60, y + 5, { align: 'center' }); doc.text(coord || '', 60, y + 10, { align: 'center' }); doc.text('Vo. Bo. Supervisor Operativo', 155, y + 5, { align: 'center' });
@@ -1311,7 +1286,6 @@ async function seedDemo() {
   await seedDemo3(t);
   await Store.set('requis', 'r1', { mes: addDays(t, 20).slice(0, 7), pid: 'p1', uid: 'a1', by: 'u-par', byName: 'Paramédico A-02 (demo)', rol: 'paramedico', items: [{ desc: 'A.3.2 Gasas estériles', cant: 15, unidad: 'pza', just: 'Reposición por uso en servicio' }, { desc: 'A.3.20 Guantes estériles', cant: 12, unidad: 'par', just: 'Reposición' }], obs: '', estado: 'enviada', created: new Date().toISOString() });
   for (let i = 1; i <= 6; i++) { const d = addDays(t, -i); if (new Date(d + 'T12:00:00').getDay() === 0) continue; for (const u of ['u-par', 'u-ope', 'u-sc']) await Store.set('asist', u + '__' + d, { uid: u, date: d, entrada: { t: d + 'T12:5' + i + ':00.000Z', lat: 21.1619, lng: -86.8515, acc: 15 }, salida: { t: d + 'T23:0' + i + ':00.000Z', lat: 21.1621, lng: -86.8512, acc: 20 } }); }
-  await Store.set('campo', 'c1', { pid: 'p1', date: addDays(t, -1), by: 'u-sc', contratista: 'Acabados ejemplo', trabajadores: 14, actividades: 'Colocación de cancelería en nivel 8.', hallazgos: 'Borde de losa sin protección perimetral en el eje 4.', fotos: [], saved: new Date().toISOString() });
   const items = {}; FOR47.secciones.forEach(s => s.items.forEach(([c, , st]) => items[c] = st)); items['A.3.2'] = 25; items['A.3.20'] = 18; items['B.4.2.1'] = 3;
   const si = {}; FOR46.secciones.forEach(s => s.items.forEach(it => si[it] = 'si'));
   for (let i = 1; i <= 5; i++) {
@@ -1356,7 +1330,6 @@ const A = {
   },
   'ver-proy': el => { S.pid = el.dataset.id; go('fuerza'); },
   capturar: el => { S.pid = el.dataset.id; go('fuerza', 'captura', el.dataset.d); },
-  'usar-campo': el => { $('#f-workers').value = el.dataset.n; liveCalc(); },
   'ir-validar': () => { S.flt = 'pendiente'; go('revisiones'); },
   'pdf-fuerza': () => pdfFuerza().catch(e => { console.error(e); toast('No se pudo generar el PDF.'); }),
   'pdf-check': el => pdfCheck(el.dataset.id).catch(e => { console.error(e); toast('No se pudo generar el PDF.'); }),
@@ -1424,14 +1397,6 @@ const F = {
     await Store.set('days', S.pid + '__' + rec.date, { ...rec, pid: S.pid, by: S.user.id, saved: new Date().toISOString() });
     await logEvent('captura', proyNombre(S.pid) + ' ' + rec.date);
     toast('Día guardado.'); go('fuerza');
-  },
-  campo: async () => {
-    const c = $('#c-contratista').value.trim(), n = Number($('#c-trab').value);
-    if (!c || $('#c-trab').value === '' || !Number.isInteger(n) || n < 0) { toast('Escribe la empresa contratista y el número de trabajadores.'); return; }
-    const fotos = await guardarFotos();
-    await Store.set('campo', nid(), { pid: $('#c-pid').value, date: $('#c-date').value || hoy(), by: S.user.id, contratista: c, trabajadores: n, actividades: $('#c-act').value.trim(), hallazgos: $('#c-hall').value.trim(), fotos, saved: new Date().toISOString() });
-    await logEvent('campo', proyNombre($('#c-pid').value));
-    toast('Reporte enviado al Coordinador de Seguridad.'); go('inicio');
   },
   rev: async form => {
     const tipo = form.dataset.t, uidU = form.dataset.u, u = Store.get('units', uidU), data = { otro: ($('#r-otro') || {}).value || '', obsGen: $('#r-obs').value.trim() };
@@ -1996,6 +1961,10 @@ const nivelR = (F, S) => T4[F][['I', 'II', 'III', 'IV'].indexOf(S)];
 const PLAZO = { GRAVE: 0, ELEVADO: 7, MEDIO: 30, BAJO: 90, 'MÍNIMO': 90 };
 const plazoTxt = n => PLAZO[n] ? PLAZO[n] + ' días' : 'Inmediato';
 const ORDEN = { GRAVE: 'Atender de inmediato; detener la actividad hasta controlar', ELEVADO: 'Atender de inmediato; detener la actividad hasta controlar', MEDIO: 'Atender de inmediato; detener la actividad hasta controlar', BAJO: 'Atender a continuación de los medios', 'MÍNIMO': 'Atender al final; mantener vigilancia' };
+const ZONAS = [['Piso y pasillos', 'Derrames, charcos, obstrucciones, desniveles, cables cruzando, delimitación'], ['Altura', 'Escaleras, plataformas, andamios, bordes sin protección, objetos que pueden caer'],
+  ['Equipos y máquinas', 'Guardas faltantes, partes móviles expuestas, puntos de atrapamiento'], ['Energía', 'Tableros abiertos, conductores expuestos, extensiones, mangueras de aire o gas'],
+  ['Materiales', 'Estibas inestables, químicos sin identificar, cilindros sin sujetar, inflamables'], ['Personas', 'EPP visible o faltante, posturas, cercanía a peligros, actos inseguros visibles'],
+  ['Emergencia', 'Extintores, rutas de evacuación, salidas, señalización, regaderas de emergencia']];
 const nivPill = n => pill(n, { GRAVE: 'bad', ELEVADO: 'hot', MEDIO: 'warn', BAJO: 'ok', 'MÍNIMO': '' }[n]);
 const nivelGlobal = hs => NIVELES.find(n => hs.some(h => h.nivel === n)) || 'MÍNIMO';
 const actosVisibles = () => { const ps = misProyectos().map(p => p.id); return Store.list('actos').filter(a => veTodo() || ps.includes(a.pid) || a.by === S.user.id); };
@@ -2010,7 +1979,7 @@ function vActos() {
   const as = actosVisibles().sort((a, b) => (b.created || '').localeCompare(a.created || ''));
   const abiertos = as.flatMap(a => (a.hallazgos || []).filter(h => h.estatus !== 'Cerrado'));
   const venc = abiertos.filter(h => h.compromiso < hoy()).length;
-  return `<h1>Actos y condiciones inseguras</h1><p class="muted">Análisis de seguridad con fotos: hallazgos marcados sobre la imagen, checklist de 12 peligros y matriz de riesgo de la NOM-031-STPS-2011 (tablas 2, 3 y 4).</p>
+  return `<h1>CARE Análisis de seguridad</h1><p class="muted">Reportes para prevenir incidentes y accidentes: fotos del área con los hallazgos marcados, checklist de 12 peligros, matriz de riesgo de la NOM-031-STPS-2011 (tablas 2, 3 y 4), reporte PDF y plan de acción en Excel. Los del Supervisor de Campo se suman al reporte quincenal del Coordinador de Seguridad.</p>
   <div class="btns"><button class="btn" data-a="acto-nuevo">Nuevo análisis</button></div>
   <div class="kpis">${NIVELES.slice(0, 4).map(n => kpi('Abiertos ' + n.toLowerCase(), fmt(abiertos.filter(h => h.nivel === n).length), '', { GRAVE: 'bad', ELEVADO: 'bad', MEDIO: 'warn', BAJO: 'ok' }[n])).join('')}${kpi('Acciones vencidas', fmt(venc), '', venc ? 'bad' : 'ok')}</div>
   <section class="card">${as.length ? `<ul class="list">${as.map(a => { const hs = a.hallazgos || [], ab = hs.filter(h => h.estatus !== 'Cerrado').length; return `<li class="clk" data-a="acto-ver" data-id="${esc(a.id)}"><div><b>${esc(proyNombre(a.pid))} · ${esc(a.meta.area)}</b><small>${fFecha(a.meta.fecha)} ${esc(a.meta.hora)} · ${esc(a.meta.contratista)} · ${esc(nombreDe(a.by))} · ${hs.length} hallazgos, ${ab} abiertos</small></div><div class="right">${nivPill(nivelGlobal(hs))}${ab ? '' : pill('Cerrado', 'ok')}</div></li>`; }).join('')}</ul>` : empty('Aún no hay análisis de seguridad.')}</section>`;
@@ -2063,6 +2032,8 @@ function vActoForm() {
   return `<button class="link back" data-a="nav" data-v="actos">← Volver</button><h1>CARE Análisis de seguridad</h1><p class="muted">Identificación de peligros y prevención de accidentes en el centro de trabajo.</p>
   <form class="card" data-f="acto" novalidate><h2>Datos del proyecto</h2><div class="grid3">${sel('a-pid', 'Proyecto', ps.map(p => [p.id, p.nombre]), ps[0].id)}${inp('a-area', 'Área o frente de trabajo', '', 'text', 'required')}${inp('a-elab', 'Elaboró (Coordinador CARE)', S.user.nombre, 'text', 'required')}
   ${inp('a-contr', 'Empresa contratista involucrada', '', 'text', 'required')}${inp('a-sup', 'Supervisor contratista responsable', '', 'text', 'required')}${inp('a-fecha', 'Fecha del evento', hoy(), 'date', `max="${hoy()}"`)}${inp('a-hora', 'Hora del evento', t.toTimeString().slice(0, 5), 'time')}</div>
+  <details class="sec"><summary>Guía de recorrido: revisa cada foto por zonas</summary><div class="tw"><table><tbody>${ZONAS.map(([z, q]) => `<tr><th>${esc(z)}</th><td>${esc(q)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted">Etiqueta cada hallazgo como Observado (se ve en la foto) o Inferido (inevitable por la tarea). Lo que la foto no permite confirmar va en "Verificación en campo requerida", no como hallazgo. Los actos inseguros solo se registran si una persona visible los está cometiendo. Usa "accidente" o "incidente".</p></details>
   ${fotoInput()}<div class="btns" id="ia-box"></div><p class="muted" id="ia-msg"></p>
   <div id="fotos-an"></div>
   <h2>Análisis Preliminar de Seguridad en el Trabajo</h2><p class="muted">Solo lo que se ve (Observado) o lo inevitable por la tarea (Inferido). El nivel sale de la Tabla 4 de la NOM-031-STPS-2011; ante duda entre dos severidades, elige la mayor. El EPP nunca es la única acción para un hallazgo GRAVE o ELEVADO.</p>
@@ -2125,7 +2096,7 @@ function vActoDet(id) {
   ${a.dictamen ? `<p>${esc(a.dictamen)}</p>` : ''}
   ${hs.some(detener) ? `<p class="note bad"><b>Detener hasta controlar el peligro:</b> ${hs.map((h, i) => detener(h) ? 'hallazgo ' + nums[i] : '').filter(Boolean).join(', ')}</p>` : ''}
   ${(a.fotos || []).length ? `<button class="link" data-a="ver-fotos" data-ids="${esc(a.fotos.join(','))}">Ver ${a.fotos.length} foto(s)</button><div id="fotos-view"></div>` : ''}
-  <div class="btns"><button class="btn ghost" data-a="acto-pdf" data-id="${esc(a.id)}">Descargar reporte (PDF)</button></div></section>
+  <div class="btns"><button class="btn ghost" data-a="acto-pdf" data-id="${esc(a.id)}">Descargar reporte (PDF)</button><button class="btn ghost" data-a="acto-xlsx" data-id="${esc(a.id)}">Plan de acción (Excel)</button></div></section>
   <h2>Prioridades de atención</h2>
   ${idx.map(i => { const h = hs[i]; return `<section class="card"><div class="row-h"><h3>${nums[i]} · ${esc(h.tipo)}</h3><div class="right">${nivPill(h.nivel)} ${h.estatus === 'Cerrado' ? pill('Cerrado', 'ok') : h.compromiso < hoy() ? pill('Vencido', 'bad') : pill('Abierto', 'warn')}</div></div>
   <p>${esc(h.desc)}</p>${h.riesgo || h.dano ? `<p class="muted">${esc(h.riesgo || '')}${h.dano ? ' → ' + esc(h.dano) : ''}</p>` : ''}
@@ -2151,7 +2122,8 @@ Object.assign(A, {
     hs[i] = { ...hs[i], estatus: 'Cerrado', cerrado: new Date().toISOString(), cerradoPor: S.user.id };
     await Store.set('actos', id, { ...a, hallazgos: hs }); toast('Hallazgo cerrado.'); render();
   },
-  'acto-pdf': el => pdfActo(el.dataset.id).catch(e => { console.error(e); toast('No se pudo generar el PDF.'); })
+  'acto-pdf': el => pdfActo(el.dataset.id).catch(e => { console.error(e); toast('No se pudo generar el PDF.'); }),
+  'acto-xlsx': el => xlsxActo(el.dataset.id).catch(e => { console.error(e); toast('No se pudo generar el Excel.'); })
 });
 document.addEventListener('change', e => {
   if (!e.target.closest('.hz')) return;
@@ -2272,7 +2244,7 @@ async function pdfActo(id) {
   }
   // 4. Plan de acción
   doc.addPage(); y = TOP; sec('4. Plan de acción');
-  par('Seguimiento: estatus y fecha compromiso de cada hallazgo en la sección Actos inseguros de APP CARE.', 8, 128, 'italic');
+  par('Seguimiento detallado, con estatus y evidencia de cierre, en el plan de acción en Excel y en la sección Análisis de seguridad de APP CARE.', 8, 128, 'italic');
   tabla({ head: [['#', 'Acción correctiva', 'Jerarquía de control', 'Nivel']], body: ord.map(i => [{ content: nums[i], styles: { fontStyle: 'bold', halign: 'center' } }, pdfT(hs[i].accion), { content: hs[i].jerarquia || '', styles: { halign: 'center' } }, nivCell(hs[i].nivel)]),
     columnStyles: { 0: { cellWidth: 13 }, 2: { cellWidth: 32 }, 3: { cellWidth: 26 } } });
   if ((a.recomendaciones || []).length) { sec('Recomendaciones generales', 11); a.recomendaciones.forEach(t => vin(t, 9.5)); }
@@ -2307,6 +2279,48 @@ async function pdfActo(id) {
   }
   const blob = doc.output('blob'), nombre = 'CARE_Analisis_seguridad_' + (Store.get('projects', a.pid)?.acronimo || 'OBRA') + '_' + m.fecha + '.pdf';
   logEvent('pdf', nombre); await guardarBlob(blob, nombre);
+}
+
+// Plan de acción .xlsx de la skill: nivel por fórmula (Tabla 4), plazo y fecha compromiso automáticos, indicadores de avance de cierre.
+// shortcut: la librería de Excel gratuita no guarda colores, listas desplegables ni formato condicional; las fórmulas sí.
+const serialXl = iso => iso ? (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5 : '';
+async function xlsxActo(id) {
+  if (!window.XLSX) { toast('No se pudo cargar el generador de Excel. Revisa tu conexión.'); return; }
+  const a = Store.get('actos', id), m = a.meta, hs = a.hallazgos || [], nums = numerar(hs);
+  const ord = hs.map((h, i) => i).sort((i, j) => ordenNivel(hs[i], hs[j]) || nums[i].localeCompare(nums[j], 'es', { numeric: true }));
+  const fe = serialXl(m.fecha), D = 'dd/mm/yyyy', u = ord.length + 1, est = h => h.estatus === 'Cerrado' ? 'Cerrado' : 'Abierto';
+  // Resumen: la fecha del evento queda en B8 y los indicadores en B13 (totales) a B22 (avance), como en la skill.
+  const rs = [['CARE ANÁLISIS DE SEGURIDAD — PLAN DE ACCIÓN'], [], ['Proyecto', proyNombre(a.pid)], ['Área o frente de trabajo', m.area], ['Elaboró Coordinador CARE', m.elaboro],
+    ['Empresa contratista involucrada', m.contratista], ['Supervisor contratista responsable', m.supervisor], ['Fecha evento', { t: 'n', v: fe, z: D }, 'Al cambiar la fecha se recalculan las fechas compromiso'],
+    ['Hora evento', m.hora], ['Fotografías analizadas', (a.fotos || []).length], [], ['Indicadores'],
+    ['Hallazgos totales', { t: 'n', v: hs.length, f: `COUNTA('Plan de acción'!$A$2:$A$${u})` }],
+    ...NIVELES.map(n => ['Nivel ' + n, { t: 'n', v: hs.filter(h => h.nivel === n).length, f: `COUNTIF('Plan de acción'!$I$2:$I$${u},"${n}")` }]),
+    ...['Abierto', 'En proceso', 'Cerrado'].map(e => [{ Abierto: 'Abiertos', 'En proceso': 'En proceso', Cerrado: 'Cerrados' }[e], { t: 'n', v: hs.filter(h => est(h) === e).length, f: `COUNTIF('Plan de acción'!$R$2:$R$${u},"${e}")` }]),
+    ['Avance de cierre', { t: 'n', v: hs.length ? hs.filter(h => est(h) === 'Cerrado').length / hs.length : 0, f: 'IF(B13=0,0,B21/B13)', z: '0%' }]];
+  const cols = ['ID', 'Foto', 'Peligro (checklist)', 'Hallazgo', 'Tipo', 'Evidencia', 'F (A–E)', 'S (I–IV)', 'Nivel', 'Detener actividad', 'Acción correctiva', 'Jerarquía de control',
+    'Normatividad mexicana', 'OSHA (complementaria)', 'Plazo (días)', 'Responsable', 'Fecha compromiso', 'Estatus', 'Fecha de cierre', 'Evidencia de cierre'];
+  const plan = [cols, ...ord.map((i, k) => {
+    const h = hs[i], r = k + 2;
+    return [nums[i], h.foto >= 0 ? h.foto + 1 : 'General', PELIGROS[(h.peligro || 12) - 1], h.desc, h.tipo, h.evid, h.F, h.S,
+      { t: 's', v: h.nivel, f: `INDEX('Matriz de riesgo'!$B$4:$E$8,MATCH(G${r},'Matriz de riesgo'!$A$4:$A$8,0),MATCH(H${r},'Matriz de riesgo'!$B$3:$E$3,0))` },
+      detener(h) ? 'Sí' : 'No', h.accion, h.jerarquia || '', (h.nom || NOM_DEF[(h.peligro || 12) - 1]).map(nomTxt).join('\n'), (h.osha || []).join('\n'),
+      { t: 'n', v: PLAZO[h.nivel], f: `IF(I${r}="GRAVE",0,IF(I${r}="ELEVADO",7,IF(I${r}="MEDIO",30,90)))` }, h.responsable || '',
+      { t: 'n', v: fe + PLAZO[h.nivel], f: `IF(ISNUMBER(Resumen!$B$8),Resumen!$B$8+O${r},"")`, z: D }, est(h),
+      h.cerrado ? { t: 'n', v: serialXl(new Date(h.cerrado).toLocaleDateString('en-CA')), z: D } : '', h.cerrado ? 'Cerrado en APP CARE por ' + nombreDe(h.cerradoPor) : ''];
+  })];
+  // Matriz: la Tabla 4 en B4:E8 (filas E…A, columnas I…IV), que usan las fórmulas del plan.
+  const mx = [['Matriz de jerarquización del impacto del riesgo — NOM-031-STPS-2011, Tablas 2, 3 y 4'], [], ['F \\ S', 'I', 'II', 'III', 'IV'], ...Object.keys(T4).map(f => [f, ...T4[f]]), [], [],
+    ['Orden de atención (8.3.1)'], ...NIVELES.map(n => [n, ORDEN[n] + ' · plazo sugerido: ' + plazoTxt(n)]), [],
+    ['Tabla 2. Frecuencia'], ...Object.keys(FREC).map(f => [f + ' ' + FREC[f], FREC_D[f]]), [], ['Tabla 3. Severidad'], ...Object.keys(SEV).map(x => [x + ' ' + SEV[x], SEV_D[x]])];
+  const hoja = (aoa, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = w.map(wch => ({ wch })); return ws; };
+  const wb = XLSX.utils.book_new(), wp = hoja(plan, [7, 7, 24, 40, 16, 12, 8, 8, 11, 10, 42, 15, 34, 26, 9, 18, 13, 12, 13, 30]);
+  wp['!autofilter'] = { ref: 'A1:T' + u };
+  XLSX.utils.book_append_sheet(wb, hoja(rs, [34, 34, 60]), 'Resumen');
+  XLSX.utils.book_append_sheet(wb, wp, 'Plan de acción');
+  XLSX.utils.book_append_sheet(wb, hoja(mx, [12, 13, 13, 13, 13]), 'Matriz de riesgo');
+  const nombre = 'CARE_Plan_de_accion_' + (Store.get('projects', a.pid)?.acronimo || 'OBRA') + '_' + m.fecha + '.xlsx';
+  logEvent('pdf', nombre);
+  await guardarBlob(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nombre);
 }
 
 /* =========================================================
