@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G3JEpxQ4+KbuFmeul/3htsBQCihzfeSo56Tg5WhalFA=' 'sha256-fiyuBuctSnW0+KMJ2yMHx861fRYx49tzLKBYruVZJfE=' 'sha256-lG3VTBJaZbNiiRWWf20H9pBJ6f5VZjN3uD1G/jIN9qE=' 'sha256-WGFoCcH79T1NqNFls54dbP8JkHQq4VdA7eyWYJmpL2A=' 'sha256-SNQQ0bDkqiyznREvuEUqjMtVXF9SVg3rS0cYJ8DxzBI=' 'sha256-3uECryAqLSDp4NgHBgLkE3yJsEs/DMHCc8wwZL5Om6o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <title>Generador de PIPC CARE</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#13233F">
@@ -152,12 +152,12 @@ table.cal tbody th { text-align: left; font-weight: 500; min-width: 230px } tabl
 @media (max-width: 520px) { h1 { font-size: 1.35rem } .who-name { display: none } .brand small { display: none } .stats b { font-size: 1.3rem } .grid-ctrls .wide { grid-column: auto } .two { grid-template-columns: 1fr } }
 </style>
 <header class="top"><div class="top-in">
-  <button class="brand" onclick="location.hash='inicio'" aria-label="Inicio"><span class="mark">PC</span><span>PIPC <small>· Aplicación Operativa CARE</small></span></button>
+  <button class="brand" data-ir="inicio" aria-label="Inicio"><span class="mark">PC</span><span>PIPC <small>· Aplicación Operativa CARE</small></span></button>
   <span id="sync" class="sync">Cargando…</span>
   <nav aria-label="Principal">
-    <button onclick="location.hash='inicio'">Expedientes</button>
-    <button id="nav-admin" onclick="location.hash='admin'" hidden>Administración</button>
-    <button class="who" id="who" onclick="location.hash='perfil'" aria-label="Mi perfil"></button>
+    <button data-ir="inicio">Expedientes</button>
+    <button id="nav-admin" data-ir="admin" hidden>Administración</button>
+    <button class="who" id="who" data-ir="perfil" aria-label="Mi perfil"></button>
   </nav>
 </div></header>
 <main id="main"><div class="empty"><h2>Cargando expedientes…</h2></div></main>
@@ -2087,4 +2087,5 @@ async function vistaPerfilSync() { try { const c = Object.assign({}, S.perfil); 
 boot();
 </script>
 
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)location.hash=b.dataset.ir})</script>
 </body></html>
